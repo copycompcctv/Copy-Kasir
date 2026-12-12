@@ -109,7 +109,7 @@ async function enterApp(user){
     profileName=profile.display_name||user.email||'Kasir';
   }catch(e){profileName=user.email||'Kasir'}
   if(el('topTitle')){const avatar=document.querySelector('.topright .muted');if(avatar)avatar.textContent=profileName}
-  drawNav();await loadData(false);render();subscribeRealtime();
+  drawNav();await migrateLegacyLocalData();await loadData(false);render();subscribeRealtime();
 }
 function subscribeRealtime(){
   if(dataChannel)sb.removeChannel(dataChannel);
@@ -139,6 +139,59 @@ async function loadData(rerender=true){
   }catch(e){console.error(e);alert('Gagal memuat data dari database: '+e.message)}
   finally{loadingData=false}
 }
+
+async function migrateLegacyLocalData(){
+  const marker='copyKasirCloudMigrationV1';
+  try{
+    if(localStorage.getItem(marker))return;
+    const raw=localStorage.getItem('copyKasirDemo');
+    if(!raw){localStorage.setItem(marker,'checked');return}
+    const legacy=JSON.parse(raw);
+    const [pCount,tCount]=await Promise.all([
+      sb.from('pos_products').select('id',{count:'exact',head:true}),
+      sb.from('pos_transactions').select('id',{count:'exact',head:true})
+    ]);
+    if(pCount.error)throw pCount.error;if(tCount.error)throw tCount.error;
+    if((pCount.count||0)>0||(tCount.count||0)>0){
+      localStorage.setItem(marker,'cloud-already-has-data');
+      alert('Data lokal lama tidak diimpor otomatis karena database online sudah berisi data. Data lama tetap berada di perangkat ini.');
+      return;
+    }
+    const seeds=[
+      [1,'8991002100012','Kertas A4 80gsm',55000,24],
+      [2,'8991002100029','Tinta Printer Hitam',85000,8],
+      [3,'8991002100036','Mouse Wireless',75000,12],
+      [4,'8991002100043','Kabel HDMI 3m',45000,4],
+      [5,'8991002100050','Flashdisk 32GB',65000,15],
+      [6,'8991002100067','Jasa Print Hitam Putih',500,999]
+    ];
+    const products=(legacy.items||[]).filter(x=>{
+      const base=seeds.find(s=>String(s[0])===String(x.id));
+      return !base||String(x.code||'')!==base[1]||String(x.name||'')!==base[2]||Number(x.price)!==base[3]||Number(x.stock)!==base[4];
+    }).map(x=>({code:String(x.code||''),name:String(x.name||''),price:Number(x.price||0),stock:Number(x.stock||0)}));
+    const parseDate=value=>{
+      const m=String(value||'').match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
+      if(!m)return new Date().toISOString();
+      return new Date(Number(m[3]),Number(m[2])-1,Number(m[1]),12,0,0).toISOString();
+    };
+    const transactions=(legacy.history||[]).map(x=>({
+      no:String(x.no||''),
+      date:String(x.date||''),
+      created_at:parseDate(x.date),
+      total:Number(x.total||0),
+      method:x.method==='Transfer'?'Transfer':'Tunai',
+      cash:Number(x.cash||0),
+      change:Number(x.change||0),
+      items:(x.items||[]).map(i=>({code:String(i.code||''),name:String(i.name||'Barang'),price:Number(i.price||0),qty:Number(i.qty||1)}))
+    }));
+    if(!products.length&&!transactions.length){localStorage.setItem(marker,'no-custom-data');return}
+    const {data,error}=await sb.rpc('pos_import_legacy',{p_products:products,p_transactions:transactions});
+    if(error)throw error;
+    localStorage.setItem(marker,data?.imported?'completed':'skipped');
+    if(data?.imported&&(data.products||data.transactions))alert('Data lokal berhasil dipindahkan ke cloud: '+data.products+' barang dan '+data.transactions+' transaksi.');
+  }catch(e){console.error('Migrasi data lokal Copy Kasir gagal',e);alert('Data lama belum berhasil dipindahkan: '+e.message+'. Data lama tidak dihapus dari perangkat.')}
+}
+
 function drawNav(){
   let html=menu.map(([id,ic,label])=>'<button class="'+(page===id?'active':'')+'" onclick="go(\''+id+'\')">'+icon(ic)+label+'</button>').join('');
   el('sidenav').innerHTML=html;
