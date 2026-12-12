@@ -370,7 +370,81 @@ function laporan(){let total=db.history.reduce((a,x)=>a+x.total,0),units=db.hist
 function exportReport(){let rows=[['Nomor','Tanggal','Total','Metode'],...db.history.map(x=>[x.no,x.date,x.total,x.method])];let csv=rows.map(r=>r.join(';')).join('\n');let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='laporan-copy-kasir.csv';a.click();URL.revokeObjectURL(a.href)}
 function perangkat(){return head('Perangkat','Pengaturan perangkat kasir dan pencetakan struk.')+'<div class="settingsgrid"><div class="panel"><div class="paneltitle"><h3>'+icon('printer')+' Printer thermal</h3><span class="pill low">Belum terhubung</span></div><p class="muted">Dukungan target: printer thermal 58mm / 80mm, ESC/POS.</p><div class="field"><label>Jenis koneksi</label><select><option>Bluetooth</option><option>USB</option><option>LAN / Wi-Fi</option></select></div><br><button class="btn" onclick="alert(\'Koneksi printer belum diaktifkan pada prototype.\')">Cari printer</button><button class="btn" onclick="printDemo()">Cetak tes</button></div><div class="panel"><div class="paneltitle"><h3>'+icon('banknote')+' Laci uang</h3><span class="pill low">Belum terhubung</span></div><p class="muted">Laci uang dapat dibuka melalui port RJ11/RJ12 pada printer yang mendukung perintah ESC/POS.</p><div class="hint">Integrasi perangkat keras disiapkan setelah pengujian database dan kasir.</div></div></div>'}
 function printDemo(){let w=window.open('','_blank','width=350,height=500');w.document.write('<center style="font:14px monospace"><h2>COPY COMPUTER</h2><p>TES PRINTER</p><hr>Copy Kasir<br>Printer thermal 58/80mm<hr>Terima kasih</center>');w.document.close();w.onload=()=>w.print()}
-function pengaturan(){return head('Pengaturan','Profil toko dan status penyimpanan aplikasi.')+'<div class="panel"><div class="paneltitle"><h3>Profil toko</h3><span class="pill">Aktif</span></div><div class="settingsgrid"><div class="field"><label>Nama toko</label><input value="Copy Computer" disabled></div><div class="field"><label>Alamat</label><input value="Jl. Sicengkir No. 3 Troso, Jepara" disabled></div><div class="field"><label>Mata uang</label><input value="Rupiah (IDR)" disabled></div><div class="field"><label>Akun masuk</label><input value="'+esc(currentUser?.email||'')+'" disabled></div></div></div><div class="panel"><div class="paneltitle"><h3><i data-lucide="cloud"></i> Penyimpanan online</h3><span class="pill">Terhubung</span></div><p class="muted">Data barang, stok, transaksi, dan riwayat tersimpan di Supabase. Data tidak bergantung pada riwayat browser dan dapat diakses dari perangkat lain setelah login.</p><button class="btn" onclick="loadData(true)">'+icon('refresh-cw')+' Sinkronkan sekarang</button></div>'}
+
+async function loadCashierState(rerender=false){
+ try{
+  const [cs,sh]=await Promise.all([
+   sb.from('pos_cashiers').select('id,name,is_active,created_at').order('created_at'),
+   sb.from('pos_shifts').select('id,cashier_id,cashier_name,started_at,ended_at,status').eq('status','active').maybeSingle()
+  ]);
+  if(cs.error)throw cs.error;if(sh.error)throw sh.error;
+  cashierList=cs.data||[];activeShift=sh.data||null;
+  if(rerender&&document.body.classList.contains('authed'))render();
+ }catch(e){console.error('Gagal memuat data kasir',e);if(rerender)alert('Data kasir gagal dimuat: '+e.message)}
+}
+function shiftPanel(){
+ const active=cashierList.filter(x=>x.is_active);
+ if(activeShift)return '<div class="shiftbox"><div class="shiftactive"><div><span class="shiftbadge">'+icon('badge-check')+' SHIFT AKTIF</span><h3 style="margin:5px 0">'+esc(activeShift.cashier_name)+'</h3><small class="muted">Mulai '+new Date(activeShift.started_at).toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit',timeZone:'Asia/Jakarta'})+' WIB</small></div><button class="btn danger" onclick="finishShift()">'+icon('log-out')+' Akhiri Shift</button></div><form class="shiftform" onsubmit="switchShift(event)"><div class="field"><label>Ganti ke kasir</label><select id="nextCashier" required><option value="">Pilih kasir pengganti</option>'+active.filter(x=>x.id!==activeShift.cashier_id).map(x=>'<option value="'+x.id+'">'+esc(x.name)+'</option>').join('')+'</select></div><div class="field"><label>PIN kasir pengganti</label><input id="nextCashierPin" type="password" inputmode="numeric" pattern="[0-9]{4,6}" maxlength="6" required></div><button class="btn primary" type="submit">'+icon('repeat')+' Ganti Kasir</button></form></div>';
+ return '<div class="shiftbox"><div class="shiftactive"><div><span class="shiftbadge">'+icon('clock')+' BELUM ADA SHIFT AKTIF</span><h3 style="margin:5px 0">Mulai tugas kasir</h3><small class="muted">Pilih kasir yang sedang bertugas. Transaksi otomatis memakai namanya.</small></div><button class="btn" onclick="go(\'pengaturan\')">'+icon('users')+' Kelola Kasir</button></div>'+(active.length?'<form class="shiftform" onsubmit="startShift(event)"><div class="field"><label>Nama kasir</label><select id="startCashier" required><option value="">Pilih kasir</option>'+active.map(x=>'<option value="'+x.id+'">'+esc(x.name)+'</option>').join('')+'</select></div><div class="field"><label>PIN kasir</label><input id="startCashierPin" type="password" inputmode="numeric" pattern="[0-9]{4,6}" maxlength="6" required></div><button class="btn primary" type="submit">'+icon('play')+' Mulai Shift</button></form>':'<div class="hint" style="margin-top:12px">Tambahkan nama kasir dan PIN melalui menu Pengaturan sebelum mulai transaksi.</div>')+'</div>';
+}
+async function saveCashier(event){
+ event.preventDefault();const name=el('cashierName').value.trim(),pin=el('cashierPin').value;
+ const {error}=await sb.rpc('pos_save_cashier',{p_name:name,p_pin:pin,p_cashier_id:null});
+ if(error)return alert('Kasir gagal disimpan: '+error.message);
+ el('cashierName').value='';el('cashierPin').value='';await loadCashierState(true);alert('Nama kasir berhasil ditambahkan.');
+}
+function editCashier(id){
+ const x=cashierList.find(c=>c.id===id);if(!x)return;
+ const name=prompt('Ubah nama kasir:',x.name);if(name===null)return;
+ const pin=prompt('Masukkan PIN baru 4–6 angka untuk kasir ini:');if(pin===null)return;
+ sb.rpc('pos_save_cashier',{p_name:name.trim(),p_pin:pin,p_cashier_id:id}).then(async({error})=>{if(error)alert('Perubahan gagal: '+error.message);else{await loadCashierState(true);alert('Data kasir diperbarui.')}});
+}
+async function toggleCashier(id,active){
+ const {error}=await sb.rpc('pos_set_cashier_active',{p_cashier_id:id,p_active:active});
+ if(error)return alert(error.message);await loadCashierState(true);
+}
+async function startShift(event){
+ event.preventDefault();const id=el('startCashier').value,pin=el('startCashierPin').value;
+ const {error}=await sb.rpc('pos_start_shift',{p_cashier_id:id,p_pin:pin});
+ if(error)return alert('Shift gagal dimulai: '+error.message);
+ await loadCashierState(true);render();alert('Shift dimulai. Transaksi sekarang tercatat atas nama '+activeShift.cashier_name+'.');
+}
+async function finishShift(){
+ const pin=prompt('Masukkan PIN kasir yang sedang bertugas untuk mengakhiri shift:');if(pin===null)return;
+ const {error}=await sb.rpc('pos_end_shift',{p_pin:pin,p_note:null});
+ if(error)return alert('Shift belum dapat diakhiri: '+error.message);
+ await loadCashierState(true);render();alert('Shift berhasil diakhiri. Mulai shift kasir berikutnya saat siap.');
+}
+async function switchShift(event){
+ event.preventDefault();const next=el('nextCashier').value,newPin=el('nextCashierPin').value;
+ const oldPin=prompt('Masukkan PIN '+activeShift.cashier_name+' untuk menutup shift:');if(oldPin===null)return;
+ const ended=await sb.rpc('pos_end_shift',{p_pin:oldPin,p_note:'Pergantian kasir'});
+ if(ended.error)return alert('Pergantian dibatalkan: '+ended.error.message);
+ const started=await sb.rpc('pos_start_shift',{p_cashier_id:next,p_pin:newPin});
+ if(started.error){await loadCashierState(true);render();return alert('Shift lama sudah ditutup, tetapi shift pengganti gagal dimulai: '+started.error.message+'. Mulai shift pengganti dari panel kasir.');}
+ await loadCashierState(true);render();alert('Pergantian berhasil. Sekarang bertugas: '+activeShift.cashier_name+'.');
+}
+function startIdleMonitor(){
+ const reset=()=>{if(idleTimer)clearTimeout(idleTimer);if(!appLocked&&activeShift)idleTimer=setTimeout(lockApp,5*60*1000)};
+ ['pointerdown','keydown','touchstart','mousemove'].forEach(ev=>document.addEventListener(ev,reset,{passive:true}));
+ reset();
+}
+function lockApp(){
+ if(!activeShift||appLocked)return;appLocked=true;el('lockScreen').classList.add('open');el('unlockPin').value='';el('unlockError').textContent='';el('lockMessage').textContent='Kasir aktif: '+activeShift.cashier_name+'. Masukkan PIN untuk melanjutkan.';refreshIcons();
+}
+async function unlockApp(event){
+ event.preventDefault();const pin=el('unlockPin').value;
+ const {data,error}=await sb.rpc('pos_verify_cashier_pin',{p_pin:pin});
+ if(error||!data?.valid){el('unlockError').textContent=error?.message||'PIN tidak sesuai.';el('unlockPin').value='';return}
+ appLocked=false;el('lockScreen').classList.remove('open');if(idleTimer)clearTimeout(idleTimer);startIdleMonitor();el('unlockPin').value='';
+}
+function pengaturan(){return head('Pengaturan','Profil toko, pengelolaan kasir, dan keamanan akun.')+
+'<div class="panel"><div class="paneltitle"><h3>Profil toko</h3><span class="pill">Aktif</span></div><div class="settingsgrid"><div class="field"><label>Nama toko</label><input value="Copy Computer" disabled></div><div class="field"><label>Alamat</label><input value="Jl. Sicengkir No. 3 Troso, Jepara" disabled></div><div class="field"><label>Mata uang</label><input value="Rupiah (IDR)" disabled></div><div class="field"><label>Akun masuk</label><input value="'+esc(currentUser?.email||'')+'" disabled></div></div></div>
+<div class="panel"><div class="paneltitle"><h3>'+icon('users')+' Kelola Nama Kasir</h3><span class="pill">'+cashierList.length+' terdaftar</span></div><p class="muted">Daftar kasir khusus untuk akun toko ini. Setiap kasir memiliki PIN pribadi 4–6 angka untuk memulai dan mengakhiri shift.</p>
+<form class="settingsgrid" onsubmit="saveCashier(event)"><div class="field"><label>Nama kasir</label><input id="cashierName" maxlength="60" placeholder="Contoh: Andi" required></div><div class="field"><label>PIN kasir (4–6 angka)</label><input id="cashierPin" type="password" inputmode="numeric" pattern="[0-9]{4,6}" maxlength="6" placeholder="Buat PIN pribadi" required></div><div class="field" style="align-self:end"><button class="btn primary" type="submit">'+icon('user-plus')+' Tambah Kasir</button></div></form>
+<div class="cashierlist" style="margin-top:14px">'+(cashierList.map(x=>'<div class="cashieritem"><div><b>'+esc(x.name)+'</b><small>'+(x.is_active?'Aktif':'Dinonaktifkan')+'</small></div><div class="actions"><button class="btn" onclick="editCashier(\''+x.id+'\')">'+icon('pencil')+' Ubah</button><button class="btn '+(x.is_active?'danger':'soft')+'" onclick="toggleCashier(\''+x.id+'\','+(!x.is_active)+')">'+(x.is_active?'Nonaktifkan':'Aktifkan')+'</button></div></div>').join('')||'<div class="empty">Belum ada nama kasir. Tambahkan kasir pertama di atas.</div>')+'</div></div>
+<div class="panel"><div class="paneltitle"><h3>'+icon('cloud')+' Penyimpanan online</h3><span class="pill">Terhubung</span></div><p class="muted">Data barang, stok, transaksi, nama kasir, dan shift tersimpan di Supabase. Data tidak bergantung pada riwayat browser.</p><button class="btn" onclick="Promise.all([loadData(true),loadCashierState(true)])">'+icon('refresh-cw')+' Sinkronkan sekarang</button></div>
+<div class="panel"><div class="paneltitle"><h3>'+icon('shield-check')+' Keamanan akun toko</h3></div><p class="muted">Sesi akun tetap tersimpan di perangkat ini. Logout akun toko hanya digunakan saat pemilik ingin benar-benar keluar. Mengakhiri shift tidak mengeluarkan akun toko.</p><button class="btn danger" onclick="logoutKasir()">'+icon('log-out')+' Logout akun toko</button></div>'}
 function getScanTrack(){const video=el('scanReader').querySelector('video');return video&&video.srcObject?video.srcObject.getVideoTracks()[0]:null}
 async function applyScanCameraOptions(){const track=getScanTrack();if(!track)return;scannerTrack=track;try{const caps=track.getCapabilities?track.getCapabilities():{};const advanced={};if(caps.focusMode&&caps.focusMode.includes('continuous'))advanced.focusMode='continuous';if(caps.zoom){const target=Math.min(caps.zoom.max,Math.max(caps.zoom.min,1.5));if(target>caps.zoom.min)advanced.zoom=target}if(Object.keys(advanced).length)await track.applyConstraints({advanced:[advanced]})}catch(e){}}
 async function toggleScanTorch(){const track=scannerTrack||getScanTrack();if(!track)return;try{const caps=track.getCapabilities?track.getCapabilities():{};if(!caps.torch){el('scanMessage').textContent='Lampu flash tidak didukung browser/perangkat ini.';return}scanTorchOn=!scanTorchOn;await track.applyConstraints({advanced:[{torch:scanTorchOn}]});el('torchScanBtn').innerHTML=(scanTorchOn?'Matikan':'Nyalakan')+' lampu';}catch(e){el('scanMessage').textContent='Flash tidak dapat diaktifkan di browser ini.'}}
