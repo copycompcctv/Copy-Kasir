@@ -102,8 +102,11 @@ async function enterApp(user){
   if(currentUser&&currentUser.id===user.id&&document.body.classList.contains('authed'))return;
   currentUser=user;showApp();
   try{
-    const {data:profile}=await sb.from('profiles').select('display_name').eq('id',user.id).maybeSingle();
-    profileName=profile?.display_name||user.email||'Kasir';
+    const {data:profile,error:profileError}=await sb.from('profiles').select('display_name,role').eq('id',user.id).maybeSingle();
+    if(profileError||!profile||profile.role!=='admin'){
+      currentUser=null;await sb.auth.signOut();showLogin('Akun ini belum memiliki akses Copy Kasir. Gunakan akun administrator Copy Computer.');return;
+    }
+    profileName=profile.display_name||user.email||'Kasir';
   }catch(e){profileName=user.email||'Kasir'}
   if(el('topTitle')){const avatar=document.querySelector('.topright .muted');if(avatar)avatar.textContent=profileName}
   drawNav();await loadData(false);render();subscribeRealtime();
