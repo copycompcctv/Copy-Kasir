@@ -99,7 +99,7 @@ const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY,{aut
 const menu=[['dashboard','layout-dashboard','Dashboard'],['kasir','shopping-cart','Kasir'],['barang','package','Data Barang'],['stok','boxes','Stok Barang'],['riwayat','receipt-text','Riwayat'],['laporan','chart-no-axes-combined','Laporan'],['perangkat','printer','Perangkat'],['pengaturan','settings','Pengaturan']];
 let db={items:[],history:[],cart:[]},page='dashboard',currentUser=null,profileName='',productEditingId=null,dataChannel=null,loadingData=false,scanPurpose='cashier';
 let html5Scanner=null,scannerTrack=null,scanTorchOn=false,scanLocked=false,lastScanCode='',lastAcceptedAt=0,scanAudioContext=null;
-let cashierList=[],activeShift=null,idleTimer=null,appLocked=false;
+let cashierList=[],activeShift=null,idleTimer=null,appLocked=false,idleListenersReady=false;
 const rupiah=n=>'Rp'+Number(n||0).toLocaleString('id-ID');
 const el=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -423,16 +423,14 @@ async function finishShift(){
 }
 async function switchShift(event){
  event.preventDefault();const next=el('nextCashier').value,newPin=el('nextCashierPin').value;
- const oldPin=prompt('Masukkan PIN '+activeShift.cashier_name+' untuk menutup shift:');if(oldPin===null)return;
- const ended=await sb.rpc('pos_end_shift',{p_pin:oldPin,p_note:'Pergantian kasir'});
- if(ended.error)return alert('Pergantian dibatalkan: '+ended.error.message);
- const started=await sb.rpc('pos_start_shift',{p_cashier_id:next,p_pin:newPin});
- if(started.error){await loadCashierState(true);render();return alert('Shift lama sudah ditutup, tetapi shift pengganti gagal dimulai: '+started.error.message+'. Mulai shift pengganti dari panel kasir.');}
+ const oldPin=prompt('Masukkan PIN '+activeShift.cashier_name+' untuk mengonfirmasi pergantian:');if(oldPin===null)return;
+ const {error}=await sb.rpc('pos_switch_shift',{p_old_pin:oldPin,p_new_cashier_id:next,p_new_pin:newPin});
+ if(error)return alert('Pergantian dibatalkan: '+error.message);
  await loadCashierState(true);render();alert('Pergantian berhasil. Sekarang bertugas: '+activeShift.cashier_name+'.');
 }
 function startIdleMonitor(){
  const reset=()=>{if(idleTimer)clearTimeout(idleTimer);if(!appLocked&&activeShift)idleTimer=setTimeout(lockApp,5*60*1000)};
- ['pointerdown','keydown','touchstart','mousemove'].forEach(ev=>document.addEventListener(ev,reset,{passive:true}));
+ if(!idleListenersReady){['pointerdown','keydown','touchstart','mousemove'].forEach(ev=>document.addEventListener(ev,reset,{passive:true}));idleListenersReady=true;}
  reset();
 }
 function lockApp(){
