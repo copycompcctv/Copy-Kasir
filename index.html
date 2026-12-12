@@ -384,7 +384,7 @@ async function loadCashierState(rerender=false){
    sb.from('pos_shifts').select('id,cashier_id,cashier_name,started_at,ended_at,status').eq('status','active').maybeSingle()
   ]);
   if(cs.error)throw cs.error;if(sh.error)throw sh.error;
-  cashierList=cs.data||[];activeShift=sh.data||null;
+  cashierList=cs.data||[];activeShift=sh.data||null;startIdleMonitor();
   if(rerender&&document.body.classList.contains('authed'))render();
  }catch(e){console.error('Gagal memuat data kasir',e);if(rerender)alert('Data kasir gagal dimuat: '+e.message)}
 }
