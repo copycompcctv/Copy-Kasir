@@ -6,133 +6,283 @@
 <title>Copy Kasir — Copy Computer</title>
 <script src="https://unpkg.com/lucide@latest"></script>
 <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <style>
 :root{--teal:#08bca9;--teal-dark:#079b8d;--ink:#172b35;--muted:#71818a;--line:#e7edef;--bg:#f5f8f8;--white:#fff;--red:#e35d6a;--green:#159b70;--shadow:0 8px 28px #17343d0a}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}button,input,select{font:inherit}button{cursor:pointer}.app{min-height:100vh}.sidebar{position:fixed;inset:0 auto 0 0;width:246px;background:#fff;border-right:1px solid var(--line);padding:22px 15px;display:flex;flex-direction:column;z-index:5}.brand{display:flex;align-items:center;gap:11px;padding:2px 10px 25px}.brandmark{width:40px;height:40px;border-radius:12px;background:var(--teal);color:#fff;display:grid;place-items:center}.brand strong{display:block;font-size:17px}.brand small{color:var(--muted)}.navlabel{font-size:10px;font-weight:800;letter-spacing:1.3px;color:#a0adb2;padding:12px 12px 8px}.nav{display:grid;gap:5px}.nav button{border:0;background:transparent;color:#657780;text-align:left;padding:11px 12px;border-radius:10px;display:flex;align-items:center;gap:12px;font-weight:600}.nav button svg{width:18px;height:18px}.nav button.active{background:#e8faf7;color:#078f82}.nav button:hover:not(.active){background:#f5f8f8}.sidefoot{margin-top:auto;padding:14px 10px;color:var(--muted);font-size:12px;border-top:1px solid var(--line)}.main{margin-left:246px;min-height:100vh}.topbar{height:70px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 30px;position:sticky;top:0;z-index:4}.topbar h2{font-size:17px;margin:0}.topright{display:flex;align-items:center;gap:12px;color:var(--muted)}.scanquick{width:40px;height:40px;border:1px solid #d8eeeb;background:#e8faf7;color:#078f82;border-radius:11px;display:grid;place-items:center}.scanquick svg{width:21px;height:21px}.avatar{width:34px;height:34px;border-radius:50%;background:#e6f8f5;color:#078f82;display:grid;place-items:center;font-weight:800}.content{max-width:1240px;margin:auto;padding:28px 30px 60px}.pagehead{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:22px;gap:15px}.pagehead h1{font-size:24px;margin:0 0 5px}.pagehead p{margin:0;color:var(--muted)}.btn{border:1px solid var(--line);background:#fff;border-radius:9px;padding:10px 14px;font-weight:650;color:var(--ink);display:inline-flex;align-items:center;justify-content:center;gap:8px}.btn svg{width:16px;height:16px}.btn.primary{background:var(--teal);border-color:var(--teal);color:#fff}.btn.primary:hover{background:var(--teal-dark)}.btn.soft{background:#e9faf7;color:#078f82;border-color:#d4f4ee}.btn.danger{color:var(--red)}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:15px;margin-bottom:20px}.stat,.panel,.tile{background:#fff;border:1px solid var(--line);border-radius:13px;box-shadow:var(--shadow)}.stat{padding:17px}.stathead{display:flex;justify-content:space-between;color:var(--muted);font-size:12px}.staticon{width:34px;height:34px;border-radius:10px;background:#e8faf7;color:#079b8d;display:grid;place-items:center}.staticon svg{width:18px}.stat strong{display:block;font-size:23px;margin-top:12px}.stat small{color:var(--muted)}.grid2{display:grid;grid-template-columns:1.35fr 1fr;gap:16px}.panel{padding:19px;margin-bottom:16px}.paneltitle{display:flex;align-items:center;justify-content:space-between;margin-bottom:15px}.paneltitle h3{font-size:15px;margin:0}.muted{color:var(--muted)}.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.tile{padding:17px;text-align:left;color:var(--ink);border-radius:12px}.tile:hover{border-color:#9ce5dc;transform:translateY(-1px)}.tileicon{width:39px;height:39px;background:#e8faf7;color:#079b8d;border-radius:11px;display:grid;place-items:center;margin-bottom:12px}.tileicon svg{width:20px}.tile b{display:block}.tile small{color:var(--muted)}.toolbar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}.field{display:grid;gap:6px;min-width:0}.field label{font-size:12px;color:#60727b;font-weight:650}.field input,.field select{width:100%;border:1px solid #dfe7e9;border-radius:9px;padding:11px 12px;background:#fff;outline:none;color:var(--ink)}.field input:focus,.field select:focus{border-color:var(--teal);box-shadow:0 0 0 3px #08bca91a}.search{flex:1;min-width:180px}.tablewrap{overflow:auto}table{width:100%;border-collapse:collapse;white-space:nowrap}th{text-align:left;color:#84939a;font-size:11px;text-transform:uppercase;letter-spacing:.5px;font-weight:750;padding:11px 10px;border-bottom:1px solid var(--line)}td{padding:13px 10px;border-bottom:1px solid #eff3f4}tr:last-child td{border-bottom:0}.pill{display:inline-flex;padding:4px 8px;border-radius:30px;font-size:11px;font-weight:700;background:#e8faf2;color:#16845f}.pill.low{background:#fff3e4;color:#b76b17}.empty{text-align:center;padding:35px;color:var(--muted)}.cashgrid{display:grid;grid-template-columns:1.15fr .85fr;gap:16px}.productgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.product{border:1px solid var(--line);border-radius:10px;padding:12px;background:#fff;text-align:left}.product b{display:block;margin:5px 0}.product small{color:var(--muted)}.product .price{color:#078f82;font-weight:800}.cartrow{display:flex;justify-content:space-between;gap:10px;padding:12px 0;border-bottom:1px solid var(--line)}.qty{display:flex;align-items:center;gap:8px}.qty button{border:1px solid var(--line);background:#fff;border-radius:7px;width:25px;height:25px}.totalrow{display:flex;justify-content:space-between;padding:9px 0}.grand{font-size:18px;font-weight:850;border-top:1px solid var(--line);margin-top:6px;padding-top:15px}.paybox{display:grid;gap:12px}.paybox .field input{font-size:18px;font-weight:750}.hint{background:#f0faf8;border:1px solid #d8f2ed;color:#327e76;border-radius:9px;padding:10px;font-size:12px}.hidden{display:none!important}.mobilemenu{display:none}.notice{font-size:12px;color:#7b898f;background:#f6f8f8;padding:11px 13px;border-radius:9px;margin-top:15px}.scanmodal{position:fixed;inset:0;background:#101d22d9;z-index:30;display:none;align-items:center;justify-content:center;padding:16px}.scanmodal.open{display:flex}.scanbox{width:min(100%,520px);max-height:92vh;overflow:auto;background:#fff;border-radius:16px;padding:18px;box-shadow:0 20px 60px #0004}.scanboxhead{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}.scanboxhead h3{margin:0;font-size:17px}.scanreader{width:100%;overflow:hidden;border-radius:12px;background:#111;min-height:180px}.scanreader video{display:block!important;width:100%!important;height:auto!important;max-height:58vh;object-fit:cover!important}.scanreader canvas{max-width:100%}.scancontrols{display:flex;gap:8px;margin-top:9px}.scancontrols button{flex:1;min-height:40px;font-size:12px}.manualscan{display:flex;gap:8px;margin-top:12px}.manualscan input{flex:1;min-width:0;border:1px solid #dfe7e9;border-radius:9px;padding:11px}.scanform{display:grid;gap:11px;margin-top:14px}.scanform h4{margin:0}.scanform .field input{min-width:0}.settingsgrid{display:grid;grid-template-columns:1fr 1fr;gap:15px}.actions{display:flex;gap:7px}.iconbtn{border:1px solid var(--line);background:#fff;border-radius:8px;padding:7px;color:#63747c}.iconbtn svg{width:15px;height:15px;display:block}
 @media(max-width:1000px){.sidebar{width:215px}.main{margin-left:215px}.stats{grid-template-columns:repeat(2,1fr)}.tiles{grid-template-columns:repeat(2,1fr)}.productgrid{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:700px){.sidebar{display:none}.main{margin:0}.topbar{height:60px;padding:0 17px}.content{padding:20px 15px 90px}.pagehead h1{font-size:21px}.stats{gap:9px}.stat{padding:13px}.stat strong{font-size:19px}.grid2,.cashgrid,.settingsgrid{grid-template-columns:1fr}.tiles{grid-template-columns:repeat(2,1fr);gap:9px}.tile{padding:13px}.mobilemenu{display:flex;position:fixed;bottom:0;left:0;right:0;height:68px;background:#fff;border-top:1px solid var(--line);justify-content:space-around;align-items:center;z-index:10;padding-bottom:env(safe-area-inset-bottom)}.mobilemenu button{border:0;background:transparent;color:#829097;display:grid;justify-items:center;gap:4px;font-size:10px}.mobilemenu button.active{color:#078f82}.mobilemenu svg{width:19px;height:19px}.productgrid{grid-template-columns:repeat(2,1fr)}.topright .muted{display:none}}
+.login-screen{min-height:100vh;display:grid;place-items:center;padding:22px;background:radial-gradient(circle at top right,#e0faf5,transparent 42%),var(--bg)}
+.login-card{width:min(100%,390px);background:#fff;border:1px solid var(--line);border-radius:18px;padding:30px;box-shadow:0 18px 55px #17343d12;display:grid;gap:15px}
+.login-mark{width:54px;height:54px;border-radius:15px;background:var(--teal);color:#fff;display:grid;place-items:center}.login-mark svg{width:27px;height:27px}
+.login-card h1{font-size:24px;margin:0}.login-card p{color:var(--muted);margin:-10px 0 6px}.login-card small{color:var(--muted);text-align:center}.login-message{font-size:12px;color:var(--red);min-height:16px}
+.app{display:none}body.authed .app{display:block}body.authed #loginScreen{display:none}
+.product-modal{position:fixed;inset:0;background:#101d22a8;z-index:25;display:none;align-items:center;justify-content:center;padding:16px}.product-modal.open{display:flex}
+.product-dialog{width:min(100%,480px);background:#fff;border-radius:16px;padding:20px;max-height:92vh;overflow:auto;box-shadow:0 20px 60px #0003}
+.product-dialog-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:17px}.product-dialog-head h3{margin:0}
+.barcode-field{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:end}.barcode-field .btn{min-height:42px}
+.topright .signout-btn{height:38px;width:38px;display:grid;place-items:center}
+@media(max-width:700px){.login-card{padding:24px}.signout-btn{width:34px!important;height:34px!important}.topright{gap:7px}}
 </style>
 </head>
 <body>
+
+<div id="loginScreen" class="login-screen">
+  <form class="login-card" onsubmit="loginKasir(event)">
+    <div class="login-mark"><i data-lucide="store"></i></div>
+    <h1>Copy Kasir</h1>
+    <p>Masuk untuk mengelola penjualan Copy Computer</p>
+    <div class="field"><label>Email akun</label><input id="loginEmail" type="email" autocomplete="username" placeholder="nama@email.com" required></div>
+    <div class="field"><label>Password</label><input id="loginPassword" type="password" autocomplete="current-password" placeholder="Masukkan password" required></div>
+    <button id="loginButton" class="btn primary" type="submit" style="width:100%;min-height:46px">Masuk <i data-lucide="arrow-right"></i></button>
+    <div id="loginMessage" class="login-message" role="alert"></div>
+    <small>Akun dikelola oleh administrator Copy Computer.</small>
+  </form>
+</div>
+
 <div class="app">
 <aside class="sidebar"><div class="brand"><div class="brandmark"><i data-lucide="store"></i></div><div><strong>Copy Kasir</strong><small>Copy Computer</small></div></div>
 <div class="navlabel">MENU UTAMA</div><nav class="nav" id="sidenav"></nav><div class="sidefoot">Copy Computer · Prototype<br>Versi 1.0</div></aside>
-<main class="main"><header class="topbar"><h2 id="topTitle">Dashboard</h2><div class="topright"><button class="scanquick" aria-label="Scan QR atau barcode" title="Scan QR / Barcode" onclick="quickScan()"><i data-lucide="scan-qr-code"></i></button><span class="muted">Copy Computer</span><div class="avatar">CC</div></div></header><div class="content" id="view"></div></main>
+<main class="main"><header class="topbar"><h2 id="topTitle">Dashboard</h2><div class="topright"><button class="scanquick" aria-label="Scan QR atau barcode" title="Scan QR / Barcode" onclick="quickScan()"><i data-lucide="scan-qr-code"></i></button><span class="muted">Copy Computer</span><button class="iconbtn signout-btn" onclick="logoutKasir()" title="Keluar" aria-label="Keluar"><i data-lucide="log-out"></i></button></div></header><div class="content" id="view"></div></main>
 <nav class="mobilemenu" id="mobilenav"></nav>
 <div class="scanmodal" id="scanModal"><div class="scanbox"><div class="scanboxhead"><h3>Scan QR / Barcode</h3><button class="iconbtn" onclick="closeScanner()" aria-label="Tutup"><i data-lucide="x"></i></button></div><div id="scanReader" class="scanreader"></div><div class="scancontrols"><button id="zoomScanBtn" class="btn soft" onclick="toggleScanZoom()">Perbesar barcode</button><button id="torchScanBtn" class="btn soft" onclick="toggleScanTorch()">Nyalakan lampu</button></div><div id="scanMessage" class="hint" style="margin-top:12px">Scanner cepat: arahkan barcode ke garis tengah. Barang terdaftar akan langsung masuk keranjang; pindahkan ke barcode berikutnya.</div><div class="manualscan"><input id="manualBarcode" inputmode="numeric" autocomplete="off" placeholder="Atau ketik kode barcode"><button class="btn soft" onclick="processManualCode()">Proses</button></div><div id="unknownProduct"></div><button class="btn" style="width:100%;margin-top:12px" onclick="closeScanner()">Tutup pemindai</button></div></div>
+
+<div class="product-modal" id="productModal"><form class="product-dialog" onsubmit="saveProduct(event)">
+  <div class="product-dialog-head"><h3 id="productFormTitle">Tambah Barang</h3><button type="button" class="iconbtn" onclick="closeProductForm()" aria-label="Tutup"><i data-lucide="x"></i></button></div>
+  <div class="field"><label>Nama barang</label><input id="productName" maxlength="160" placeholder="Contoh: Mouse Wireless" required></div>
+  <div class="field" style="margin-top:12px"><label>Barcode (opsional)</label><div class="barcode-field"><input id="productBarcode" placeholder="Tekan Scan Barcode" readonly><button type="button" class="btn soft" onclick="startScan('product')"><i data-lucide="scan-line"></i> Scan</button></div><small class="muted">Nomor barcode akan terisi otomatis dari kamera.</small></div>
+  <div class="settingsgrid" style="margin-top:12px"><div class="field"><label>Harga jual (Rp)</label><input id="productPrice" type="number" min="0" step="1" inputmode="numeric" placeholder="0" required></div><div class="field"><label>Stok awal</label><input id="productStock" type="number" min="0" step="1" inputmode="numeric" placeholder="0" required></div></div>
+  <div class="toolbar" style="margin-top:18px;justify-content:flex-end"><button type="button" class="btn" onclick="closeProductForm()">Batal</button><button type="submit" class="btn primary"><i data-lucide="save"></i> Simpan Barang</button></div>
+</form></div>
+
 </div>
 <script>
+
+const SUPABASE_URL='https://ogolkyowgvypstjmxxde.supabase.co';
+const SUPABASE_PUBLISHABLE_KEY='sb_publishable_8NQAMLU4WhrHfn5nwf4gjQ_rr9egknn';
+const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
 const menu=[['dashboard','layout-dashboard','Dashboard'],['kasir','shopping-cart','Kasir'],['barang','package','Data Barang'],['stok','boxes','Stok Barang'],['riwayat','receipt-text','Riwayat'],['laporan','chart-no-axes-combined','Laporan'],['perangkat','printer','Perangkat'],['pengaturan','settings','Pengaturan']];
-const seed=[{id:1,code:'8991002100012',name:'Kertas A4 80gsm',price:55000,stock:24},{id:2,code:'8991002100029',name:'Tinta Printer Hitam',price:85000,stock:8},{id:3,code:'8991002100036',name:'Mouse Wireless',price:75000,stock:12},{id:4,code:'8991002100043',name:'Kabel HDMI 3m',price:45000,stock:4},{id:5,code:'8991002100050',name:'Flashdisk 32GB',price:65000,stock:15},{id:6,code:'8991002100067',name:'Jasa Print Hitam Putih',price:500,stock:999}];
-let db=JSON.parse(localStorage.getItem('copyKasirDemo')||'null')||{items:seed,history:[],cart:[]};let page='dashboard',scannerStream=null,html5Scanner=null,scannerTrack=null,scanTorchOn=false,scanLocked=false,lastScanCode='',lastScanSeenAt=0,lastAcceptedAt=0,scanFailureTimer=null,scanAudioContext=null;
-const save=()=>localStorage.setItem('copyKasirDemo',JSON.stringify(db));const rupiah=n=>'Rp'+Number(n||0).toLocaleString('id-ID');const el=id=>document.getElementById(id);const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-function icon(name){return '<i data-lucide="'+name+'"></i>'}function drawNav(){let html=menu.map(([id,ic,label])=>'<button class="'+(page===id?'active':'')+'" onclick="go(\''+id+'\')">'+icon(ic)+label+'</button>').join('');el('sidenav').innerHTML=html;el('mobilenav').innerHTML=menu.slice(0,5).map(([id,ic,label])=>'<button class="'+(page===id?'active':'')+'" onclick="go(\''+id+'\')">'+icon(ic)+'<span>'+label+'</span></button>').join('');if(window.lucide)lucide.createIcons()}
+let db={items:[],history:[],cart:[]},page='dashboard',currentUser=null,profileName='',productEditingId=null,dataChannel=null,loadingData=false,scanPurpose='cashier';
+let html5Scanner=null,scannerTrack=null,scanTorchOn=false,scanLocked=false,lastScanCode='',lastAcceptedAt=0,scanAudioContext=null;
+const rupiah=n=>'Rp'+Number(n||0).toLocaleString('id-ID');
+const el=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function icon(name){return '<i data-lucide="'+name+'"></i>'}
+function refreshIcons(){if(window.lucide)lucide.createIcons()}
+function showLogin(message=''){document.body.classList.remove('authed');if(el('loginMessage'))el('loginMessage').textContent=message;refreshIcons()}
+function showApp(){document.body.classList.add('authed');refreshIcons()}
+async function bootAuth(){
+  if(!window.supabase||!window.supabase.createClient){showLogin('Koneksi library login gagal dimuat. Periksa internet lalu muat ulang.');return}
+  const {data,error}=await sb.auth.getSession();
+  if(error){showLogin('Tidak dapat memeriksa sesi: '+error.message);return}
+  if(data.session)await enterApp(data.session.user);else showLogin();
+  sb.auth.onAuthStateChange((event,session)=>{
+    if(session){if(!currentUser||currentUser.id!==session.user.id)enterApp(session.user)}
+    else if(event==='SIGNED_OUT'){currentUser=null;profileName='';if(dataChannel){sb.removeChannel(dataChannel);dataChannel=null}db={items:[],history:[],cart:[]};showLogin()}
+  });
+}
+async function loginKasir(event){
+  event.preventDefault();
+  const button=el('loginButton');button.disabled=true;button.textContent='Memeriksa akun…';el('loginMessage').textContent='';
+  try{
+    const {data,error}=await sb.auth.signInWithPassword({email:el('loginEmail').value.trim(),password:el('loginPassword').value});
+    if(error)throw error;
+    await enterApp(data.user);
+    el('loginPassword').value='';
+  }catch(e){showLogin(e.message||'Login gagal. Periksa email dan password.')}
+  finally{button.disabled=false;button.innerHTML='Masuk '+icon('arrow-right');refreshIcons()}
+}
+async function logoutKasir(){
+  if(!confirm('Keluar dari Copy Kasir?'))return;
+  const {error}=await sb.auth.signOut();
+  if(error)alert('Gagal keluar: '+error.message);
+}
+async function enterApp(user){
+  if(currentUser&&currentUser.id===user.id&&document.body.classList.contains('authed'))return;
+  currentUser=user;showApp();
+  try{
+    const {data:profile}=await sb.from('profiles').select('display_name').eq('id',user.id).maybeSingle();
+    profileName=profile?.display_name||user.email||'Kasir';
+  }catch(e){profileName=user.email||'Kasir'}
+  if(el('topTitle')){const avatar=document.querySelector('.topright .muted');if(avatar)avatar.textContent=profileName}
+  drawNav();await loadData(false);render();subscribeRealtime();
+}
+function subscribeRealtime(){
+  if(dataChannel)sb.removeChannel(dataChannel);
+  dataChannel=sb.channel('copy-kasir-live')
+    .on('postgres_changes',{event:'*',schema:'public',table:'pos_products'},()=>loadData(true))
+    .on('postgres_changes',{event:'*',schema:'public',table:'pos_transactions'},()=>loadData(true))
+    .subscribe();
+}
+async function loadData(rerender=true){
+  if(loadingData)return;loadingData=true;
+  try{
+    const [products,transactions]=await Promise.all([
+      sb.from('pos_products').select('id,barcode,name,price,stock,is_active').eq('is_active',true).order('name'),
+      sb.from('pos_transactions').select('*').order('created_at',{ascending:false}).limit(300)
+    ]);
+    if(products.error)throw products.error;if(transactions.error)throw transactions.error;
+    const ids=(transactions.data||[]).map(x=>x.id);
+    let items=[];
+    if(ids.length){const res=await sb.from('pos_transaction_items').select('*').in('transaction_id',ids);if(res.error)throw res.error;items=res.data||[]}
+    db.items=(products.data||[]).map(x=>({id:x.id,code:x.barcode||'',name:x.name,price:Number(x.price),stock:Number(x.stock)}));
+    db.history=(transactions.data||[]).map(x=>({
+      id:x.id,no:x.receipt_no,date:new Date(x.created_at).toLocaleDateString('id-ID',{timeZone:'Asia/Jakarta'}),
+      createdAt:x.created_at,total:Number(x.total),method:x.payment_method,cash:Number(x.cash_received),change:Number(x.change_amount),
+      items:items.filter(i=>i.transaction_id===x.id).map(i=>({id:i.product_id,code:i.barcode,name:i.product_name,price:Number(i.unit_price),qty:Number(i.qty)}))
+    }));
+    if(rerender&&document.body.classList.contains('authed'))render();
+  }catch(e){console.error(e);alert('Gagal memuat data dari database: '+e.message)}
+  finally{loadingData=false}
+}
+function drawNav(){
+  let html=menu.map(([id,ic,label])=>'<button class="'+(page===id?'active':'')+'" onclick="go(\''+id+'\')">'+icon(ic)+label+'</button>').join('');
+  el('sidenav').innerHTML=html;
+  el('mobilenav').innerHTML=menu.slice(0,5).map(([id,ic,label])=>'<button class="'+(page===id?'active':'')+'" onclick="go(\''+id+'\')">'+icon(ic)+'<span>'+label+'</span></button>').join('');
+  refreshIcons()
+}
 function go(p){page=p;drawNav();render();window.scrollTo(0,0)}
-function quickScan(){if(page!=='kasir')go('kasir');startScan()}
+function quickScan(){if(page!=='kasir')go('kasir');startScan('cashier')}
 function head(title,desc,action=''){return '<div class="pagehead"><div><h1>'+title+'</h1><p>'+desc+'</p></div>'+action+'</div>'}
 function stat(label,value,ic,note){return '<div class="stat"><div class="stathead"><span>'+label+'</span><span class="staticon">'+icon(ic)+'</span></div><strong>'+value+'</strong><small>'+note+'</small></div>'}
 function table(items,cols){if(!items.length)return '<div class="empty">Belum ada data.</div>';return '<div class="tablewrap"><table><thead><tr>'+cols.map(c=>'<th>'+c[0]+'</th>').join('')+'</tr></thead><tbody>'+items.map(x=>'<tr>'+cols.map(c=>'<td>'+c[1](x)+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>'}
-function render(){el('topTitle').textContent=menu.find(x=>x[0]===page)[2];const v=el('view');if(page==='dashboard')v.innerHTML=dashboard();if(page==='kasir')v.innerHTML=kasir();if(page==='barang')v.innerHTML=barang();if(page==='stok')v.innerHTML=stok();if(page==='riwayat')v.innerHTML=riwayat();if(page==='laporan')v.innerHTML=laporan();if(page==='perangkat')v.innerHTML=perangkat();if(page==='pengaturan')v.innerHTML=pengaturan();if(window.lucide)lucide.createIcons()}
-function dashboard(){let today=new Date().toLocaleDateString('id-ID');let sales=db.history.filter(x=>x.date===today);let sum=sales.reduce((a,x)=>a+x.total,0);return head('Selamat datang 👋','Ringkasan aktivitas toko Copy Computer','<button class="btn primary" onclick="go(\'kasir\')">'+icon('shopping-cart')+' Mulai Transaksi</button>')+'<div class="stats">'+stat('Penjualan hari ini',rupiah(sum),'wallet','Total transaksi hari ini')+stat('Transaksi',sales.length,'receipt','Transaksi selesai')+stat('Jenis barang',db.items.length,'package','Produk terdaftar')+stat('Stok menipis',db.items.filter(x=>x.stock<5).length,'alert-triangle','Perlu diperiksa')+'</div><div class="panel"><div class="paneltitle"><h3>Akses cepat</h3><span class="muted">Pilih menu</span></div><div class="tiles">'+menu.slice(1).map(([id,ic,label])=>'<button class="tile" onclick="go(\''+id+'\')"><span class="tileicon">'+icon(ic)+'</span><b>'+label+'</b><small>Buka '+label.toLowerCase()+'</small></button>').join('')+'</div></div><div class="grid2"><div class="panel"><div class="paneltitle"><h3>Transaksi terbaru</h3><button class="btn" onclick="go(\'riwayat\')">Lihat semua</button></div>'+table(db.history.slice(-5).reverse(),[['No. transaksi',x=>'<b>'+esc(x.no)+'</b>'],['Tanggal',x=>x.date],['Total',x=>'<b>'+rupiah(x.total)+'</b>']])+'</div><div class="panel"><div class="paneltitle"><h3>Perlu restok</h3><button class="btn" onclick="go(\'stok\')">Lihat stok</button></div>'+table(db.items.filter(x=>x.stock<5).slice(0,5),[['Barang',x=>esc(x.name)],['Stok',x=>'<span class="pill low">'+x.stock+'</span>']])+'</div></div><div class="notice">Mode prototype: data contoh disimpan di perangkat/browser ini. Belum tersambung ke database online atau sinkronisasi antarperangkat.</div>'}
-function kasir(){return head('Kasir','Pilih barang, masukkan jumlah, lalu selesaikan pembayaran.')+'<div class="cashgrid"><section class="panel"><div class="toolbar"><div class="field search"><input id="productSearch" placeholder="Cari nama atau scan barcode..." oninput="filterProducts()"></div><button class="btn soft" onclick="startScan()">'+icon('scan-line')+' Scan</button></div><div id="scanArea"></div><div class="productgrid" id="productList">'+productCards(db.items)+'</div></section><section class="panel"><div class="paneltitle"><h3>Keranjang belanja</h3><button class="btn danger" onclick="clearCart()">Kosongkan</button></div><div id="cartRows">'+cartRows()+'</div><div class="totalrow grand"><span>Total</span><span id="cartTotal">'+rupiah(cartTotal())+'</span></div><div class="paybox"><div class="field"><label>Metode pembayaran</label><select id="method"><option>Tunai</option><option>Transfer</option></select></div><div class="field"><label>Uang diterima</label><input id="cash" type="number" min="0" placeholder="Masukkan nominal" oninput="updateChange()"></div><div class="totalrow"><span>Kembalian</span><b id="change">Rp0</b></div><button class="btn primary" style="width:100%;padding:13px" onclick="checkout()">'+icon('check-circle')+' Selesaikan transaksi</button></div></section></div><div class="notice">Pemindaian menggunakan kamera dan mesin pembaca barcode. Printer/laci kasir belum dihubungkan pada prototype.</div>'}
-function productCards(items){return items.map(x=>'<button class="product" onclick="addCart('+x.id+')"><small>'+esc(x.code)+'</small><b>'+esc(x.name)+'</b><span class="price">'+rupiah(x.price)+'</span><small>Stok: '+x.stock+'</small></button>').join('')||'<div class="empty">Barang tidak ditemukan.</div>'}
-function filterProducts(){let q=el('productSearch').value.toLowerCase();el('productList').innerHTML=productCards(db.items.filter(x=>(x.name+x.code).toLowerCase().includes(q)))}
+function render(){
+  if(!el('view'))return;
+  el('topTitle').textContent=menu.find(x=>x[0]===page)[2];const v=el('view');
+  if(page==='dashboard')v.innerHTML=dashboard();
+  if(page==='kasir')v.innerHTML=kasir();
+  if(page==='barang')v.innerHTML=barang();
+  if(page==='stok')v.innerHTML=stok();
+  if(page==='riwayat')v.innerHTML=riwayat();
+  if(page==='laporan')v.innerHTML=laporan();
+  if(page==='perangkat')v.innerHTML=perangkat();
+  if(page==='pengaturan')v.innerHTML=pengaturan();
+  refreshIcons()
+}
+function dashboard(){
+  let today=new Date().toLocaleDateString('id-ID',{timeZone:'Asia/Jakarta'}),sales=db.history.filter(x=>x.date===today),sum=sales.reduce((a,x)=>a+x.total,0);
+  return head('Selamat datang 👋','Ringkasan aktivitas toko Copy Computer','<button class="btn primary" onclick="go(\'kasir\')">'+icon('shopping-cart')+' Mulai Transaksi</button>')+
+  '<div class="stats">'+stat('Penjualan hari ini',rupiah(sum),'wallet','Total transaksi hari ini')+stat('Transaksi',sales.length,'receipt','Transaksi selesai')+stat('Jenis barang',db.items.length,'package','Produk terdaftar')+stat('Stok menipis',db.items.filter(x=>x.stock<5).length,'alert-triangle','Perlu diperiksa')+'</div>'+
+  '<div class="panel"><div class="paneltitle"><h3>Akses cepat</h3><span class="muted">Pilih menu</span></div><div class="tiles">'+menu.slice(1).map(([id,ic,label])=>'<button class="tile" onclick="go(\''+id+'\')"><span class="tileicon">'+icon(ic)+'</span><b>'+label+'</b><small>Buka '+label.toLowerCase()+'</small></button>').join('')+'</div></div>'+
+  '<div class="notice">Data tersimpan di database online Copy Computer dan dapat disinkronkan antarperangkat setelah login.</div>'
+}
+function kasir(){
+  return head('Kasir','Pilih barang, scan barcode, lalu selesaikan pembayaran.')+
+  '<div class="cashgrid"><section class="panel"><div class="toolbar"><div class="field search"><input id="productSearch" placeholder="Cari nama atau barcode…" oninput="filterProducts()"></div><button class="btn soft" onclick="startScan(\'cashier\')">'+icon('scan-line')+' Scan</button></div><div class="productgrid" id="productList">'+productCards(db.items)+'</div></section>'+
+  '<section class="panel"><div class="paneltitle"><h3>Keranjang belanja</h3><button class="btn danger" onclick="clearCart()">Kosongkan</button></div><div id="cartRows">'+cartRows()+'</div><div class="totalrow grand"><span>Total</span><span id="cartTotal">'+rupiah(cartTotal())+'</span></div><div class="paybox"><div class="field"><label>Metode pembayaran</label><select id="method" onchange="updateChange()"><option>Tunai</option><option>Transfer</option></select></div><div class="field"><label>Uang diterima</label><input id="cash" type="number" min="0" inputmode="numeric" placeholder="Masukkan nominal" oninput="updateChange()"></div><div class="totalrow"><span>Kembalian</span><b id="change">'+rupiah(0)+'</b></div><button class="btn primary" style="width:100%;min-height:46px" onclick="checkout()">'+icon('check-circle')+' Selesaikan transaksi</button></div></section></div>'
+}
+function productCards(items){return items.map(x=>'<button class="product" onclick="addCart(\''+x.id+'\')"><small>'+esc(x.code||'Tanpa barcode')+'</small><b>'+esc(x.name)+'</b><span class="price">'+rupiah(x.price)+'</span><small>Stok: '+x.stock+'</small></button>').join('')||'<div class="empty">Belum ada barang. Tambahkan melalui menu Data Barang.</div>'}
+function filterProducts(){let q=el('productSearch').value.toLowerCase();el('productList').innerHTML=productCards(db.items.filter(x=>(x.name+' '+x.code).toLowerCase().includes(q)));refreshIcons()}
 function cartTotal(){return db.cart.reduce((a,x)=>a+x.price*x.qty,0)}
-function cartRows(){return db.cart.map(x=>'<div class="cartrow"><div><b>'+esc(x.name)+'</b><br><small class="muted">'+rupiah(x.price)+'</small></div><div class="qty"><button onclick="qty('+x.id+',-1)">−</button><b>'+x.qty+'</b><button onclick="qty('+x.id+',1)">+</button><b>'+rupiah(x.price*x.qty)+'</b></div></div>').join('')||'<div class="empty">Keranjang masih kosong.</div>'}
-function refreshCart(){el('cartRows').innerHTML=cartRows();el('cartTotal').textContent=rupiah(cartTotal());updateChange();save()}
-function addCart(id){let p=db.items.find(x=>x.id===id);if(!p||p.stock<=0)return alert('Stok barang habis.');let c=db.cart.find(x=>x.id===id);if(c){if(c.qty>=p.stock)return alert('Jumlah melebihi stok.');c.qty++}else db.cart.push({...p,qty:1});refreshCart()}
-function qty(id,d){let c=db.cart.find(x=>x.id===id),p=db.items.find(x=>x.id===id);if(!c)return;c.qty+=d;if(c.qty<=0)db.cart=db.cart.filter(x=>x.id!==id);else if(p&&c.qty>p.stock){c.qty=p.stock;alert('Jumlah melebihi stok.')}refreshCart()}
+function cartRows(){return db.cart.map(x=>'<div class="cartrow"><div><b>'+esc(x.name)+'</b><br><small class="muted">'+rupiah(x.price)+'</small></div><div class="qty"><button onclick="qty(\''+x.id+'\',-1)">−</button><b>'+x.qty+'</b><button onclick="qty(\''+x.id+'\',1)">+</button><b>'+rupiah(x.price*x.qty)+'</b></div></div>').join('')||'<div class="empty">Keranjang masih kosong.</div>'}
+function refreshCart(){if(el('cartRows'))el('cartRows').innerHTML=cartRows();if(el('cartTotal'))el('cartTotal').textContent=rupiah(cartTotal());updateChange()}
+function addCart(id){let p=db.items.find(x=>String(x.id)===String(id));if(!p||p.stock<=0)return alert('Stok barang habis.');let c=db.cart.find(x=>String(x.id)===String(id));if(c){if(c.qty>=p.stock)return alert('Jumlah melebihi stok.');c.qty++}else db.cart.push({...p,qty:1});refreshCart()}
+function qty(id,d){let c=db.cart.find(x=>String(x.id)===String(id)),p=db.items.find(x=>String(x.id)===String(id));if(!c)return;c.qty+=d;if(c.qty<=0)db.cart=db.cart.filter(x=>String(x.id)!==String(id));else if(p&&c.qty>p.stock){c.qty=p.stock;alert('Jumlah melebihi stok.')}refreshCart()}
 function clearCart(){db.cart=[];refreshCart()}
-function updateChange(){let cash=Number(el('cash')?.value||0),total=cartTotal();if(el('change'))el('change').textContent=rupiah(Math.max(0,cash-total))}
-function checkout(){if(!db.cart.length)return alert('Keranjang masih kosong.');let method=el('method').value,total=cartTotal(),cash=method==='Transfer'?total:Number(el('cash').value||0);if(cash<total)return alert('Uang yang diterima belum mencukupi.');if(!confirm('Selesaikan transaksi sebesar '+rupiah(total)+'?'))return;db.cart.forEach(c=>{let p=db.items.find(x=>x.id===c.id);if(p)p.stock-=c.qty});db.history.push({no:'CC-'+Date.now().toString().slice(-8),date:new Date().toLocaleDateString('id-ID'),items:db.cart.map(x=>({...x})),total,method,cash,change:cash-total});db.cart=[];save();alert('Transaksi berhasil disimpan pada perangkat ini.');go('riwayat')}
-function barang(){return head('Data Barang','Kelola produk, harga jual, barcode, dan stok.','<button class="btn primary" onclick="productForm()">'+icon('plus')+' Tambah barang</button>')+'<div class="panel"><div class="toolbar"><div class="field search"><input id="itemSearch" placeholder="Cari nama barang / barcode..." oninput="filterItems()"></div><button class="btn" onclick="el(\'excelFile\').click()">'+icon('file-spreadsheet')+' Import Excel</button><input id="excelFile" class="hidden" type="file" accept=".xlsx,.xls,.csv" onchange="importExcel(event)"></div><div id="itemsTable">'+itemsTable(db.items)+'</div></div><div class="notice">Format Excel/CSV: kolom Nama, Barcode, Harga, Stok. Data impor akan ditambahkan ke daftar barang prototype.</div>'}
-function itemsTable(items){return table(items,[['Barcode',x=>esc(x.code)],['Nama barang',x=>'<b>'+esc(x.name)+'</b>'],['Harga',x=>rupiah(x.price)],['Stok',x=>x.stock],['Aksi',x=>'<div class="actions"><button class="iconbtn" onclick="productForm('+x.id+')" title="Edit">'+icon('pencil')+'</button><button class="iconbtn" onclick="deleteItem('+x.id+')" title="Hapus">'+icon('trash-2')+'</button></div>']])}
-function filterItems(){let q=el('itemSearch').value.toLowerCase();el('itemsTable').innerHTML=itemsTable(db.items.filter(x=>(x.name+x.code).toLowerCase().includes(q)));lucide.createIcons()}
-function productForm(id){let p=db.items.find(x=>x.id===id)||{name:'',code:'',price:'',stock:''};let name=prompt('Nama barang:',p.name);if(name===null)return;let code=prompt('Barcode:',p.code);if(code===null)return;let price=Number(prompt('Harga jual (angka):',p.price));if(!Number.isFinite(price)||price<0)return alert('Harga tidak valid.');let stock=Number(prompt('Stok:',p.stock));if(!Number.isFinite(stock)||stock<0)return alert('Stok tidak valid.');if(id)Object.assign(p,{name,code,price,stock});else db.items.push({id:Date.now(),name,code,price,stock});save();render()}
-function deleteItem(id){if(confirm('Hapus barang ini?')){db.items=db.items.filter(x=>x.id!==id);save();render()}}
-function importExcel(e){let f=e.target.files[0];if(!f)return;let reader=new FileReader();reader.onload=ev=>{try{let wb=XLSX.read(ev.target.result,{type:'array'}),rows=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]]);rows.forEach(r=>{let name=r.Nama||r.nama||r.Name||r.name;if(!name)return;db.items.push({id:Date.now()+Math.random(),name:String(name),code:String(r.Barcode||r.barcode||r.Kode||''),price:Number(r.Harga||r.harga||r.Price||0),stock:Number(r.Stok||r.stok||r.Stock||0)})});save();render();alert('Import selesai: '+rows.length+' baris dibaca.')}catch(err){alert('File tidak dapat dibaca.')}};reader.readAsArrayBuffer(f)}
-function stok(){return head('Stok Barang','Pantau persediaan dan lakukan penyesuaian stok.')+'<div class="stats">'+stat('Total jenis barang',db.items.length,'boxes','Produk terdaftar')+stat('Stok menipis',db.items.filter(x=>x.stock<5).length,'alert-triangle','Kurang dari 5')+stat('Total unit',db.items.reduce((a,x)=>a+x.stock,0),'package-check','Seluruh persediaan')+stat('Stok aman',db.items.filter(x=>x.stock>=5).length,'shield-check','5 unit atau lebih')+'</div><div class="panel">'+table(db.items,[['Nama barang',x=>'<b>'+esc(x.name)+'</b>'],['Barcode',x=>esc(x.code)],['Stok saat ini',x=>'<b>'+x.stock+'</b>'],['Status',x=>x.stock<5?'<span class="pill low">Menipis</span>':'<span class="pill">Aman</span>'],['Penyesuaian',x=>'<button class="btn" onclick="adjustStock('+x.id+')">Ubah stok</button>']])+'</div>'}
-function adjustStock(id){let p=db.items.find(x=>x.id===id);let n=prompt('Masukkan jumlah stok baru untuk '+p.name,p.stock);if(n===null)return;n=Number(n);if(!Number.isFinite(n)||n<0)return alert('Jumlah tidak valid.');p.stock=n;save();render()}
-function riwayat(){return head('Riwayat Transaksi','Daftar transaksi yang telah diselesaikan.')+'<div class="panel"><div class="toolbar"><div class="field search"><input id="historySearch" placeholder="Cari nomor transaksi..." oninput="filterHistory()"></div></div><div id="historyTable">'+historyTable(db.history.slice().reverse())+'</div></div>'}
-function historyTable(items){return table(items,[['Nomor',x=>'<b>'+x.no+'</b>'],['Tanggal',x=>x.date],['Item',x=>x.items.reduce((a,b)=>a+b.qty,0)+' unit'],['Pembayaran',x=>x.method],['Total',x=>'<b>'+rupiah(x.total)+'</b>'],['Aksi',x=>'<button class="iconbtn" onclick="printReceipt(\''+x.no+'\')">'+icon('printer')+'</button>']])}
-function filterHistory(){let q=el('historySearch').value.toLowerCase();el('historyTable').innerHTML=historyTable(db.history.slice().reverse().filter(x=>x.no.toLowerCase().includes(q)));lucide.createIcons()}
-function printReceipt(no){let x=db.history.find(y=>y.no===no);if(!x)return;let w=window.open('','_blank','width=380,height=650');w.document.write('<html><body style="font:12px monospace;width:280px;margin:20px auto"><center><h2>COPY COMPUTER</h2><p>Jl. Sicengkir No. 3 Troso, Jepara</p><b>NOTA PENJUALAN</b></center><hr>'+x.no+'<br>'+x.date+'<hr>'+x.items.map(i=>esc(i.name)+'<br>'+i.qty+' x '+rupiah(i.price)+' = '+rupiah(i.qty*i.price)).join('<br>')+'<hr><b>TOTAL: '+rupiah(x.total)+'</b><br>Bayar: '+rupiah(x.cash)+'<br>Kembali: '+rupiah(x.change)+'<center><p>Terima kasih</p></center></body></html>');w.document.close();w.onload=()=>w.print()}
-function laporan(){let total=db.history.reduce((a,x)=>a+x.total,0),units=db.history.reduce((a,x)=>a+x.items.reduce((b,i)=>b+i.qty,0),0);return head('Laporan Penjualan','Ringkasan berdasarkan transaksi yang tersimpan di prototype.')+'<div class="stats">'+stat('Total penjualan',rupiah(total),'wallet','Akumulasi transaksi')+stat('Jumlah transaksi',db.history.length,'receipt','Semua transaksi')+stat('Barang terjual',units,'shopping-bag','Total unit terjual')+stat('Rata-rata transaksi',rupiah(db.history.length?total/db.history.length:0),'chart-no-axes-combined','Nilai per transaksi')+'</div><div class="panel"><div class="paneltitle"><h3>Rekap transaksi</h3><button class="btn" onclick="exportReport()">'+icon('download')+' Unduh CSV</button></div>'+historyTable(db.history.slice().reverse())+'</div>'}
+function updateChange(){let cash=Number(el('cash')?.value||0),total=cartTotal(),method=el('method')?.value;if(el('change'))el('change').textContent=rupiah(method==='Transfer'?0:Math.max(0,cash-total))}
+async function checkout(){
+  if(!db.cart.length)return alert('Keranjang masih kosong.');
+  const method=el('method').value,total=cartTotal(),cash=method==='Transfer'?total:Number(el('cash').value||0);
+  if(cash<total)return alert('Uang yang diterima belum mencukupi.');
+  if(!confirm('Selesaikan transaksi sebesar '+rupiah(total)+'?'))return;
+  const receipt='CC-'+new Date().toISOString().slice(2,10).replace(/-/g,'')+'-'+Date.now().toString().slice(-6);
+  const {data,error}=await sb.rpc('pos_checkout',{p_items:db.cart.map(x=>({product_id:x.id,qty:x.qty})),p_payment_method:method,p_cash_received:cash,p_receipt_no:receipt});
+  if(error)return alert('Transaksi gagal: '+error.message);
+  db.cart=[];await loadData(false);render();alert('Transaksi '+data.receipt_no+' berhasil tersimpan online.');go('riwayat')
+}
+function barang(){
+  return head('Data Barang','Kelola produk, harga jual, barcode, dan stok.','<button class="btn primary" onclick="productForm()">'+icon('plus')+' Tambah barang</button>')+
+  '<div class="panel"><div class="toolbar"><div class="field search"><input id="itemSearch" placeholder="Cari nama barang / barcode…" oninput="filterItems()"></div><button class="btn" onclick="el(\'excelFile\').click()">'+icon('file-spreadsheet')+' Import Excel</button><input id="excelFile" class="hidden" type="file" accept=".xlsx,.xls,.csv" onchange="importExcel(event)"></div><div id="itemsTable">'+itemsTable(db.items)+'</div></div><div class="notice">Barang disimpan langsung ke database online. Barcode dapat diisi otomatis menggunakan kamera.</div>'
+}
+function itemsTable(items){return table(items,[['Barcode',x=>esc(x.code||'—')],['Nama barang',x=>'<b>'+esc(x.name)+'</b>'],['Harga',x=>rupiah(x.price)],['Stok',x=>x.stock],['Aksi',x=>'<div class="actions"><button class="iconbtn" onclick="productForm(\''+x.id+'\')" title="Edit">'+icon('pencil')+'</button><button class="iconbtn" onclick="deleteItem(\''+x.id+'\')" title="Arsipkan">'+icon('archive')+'</button></div>']])}
+function filterItems(){let q=el('itemSearch').value.toLowerCase();el('itemsTable').innerHTML=itemsTable(db.items.filter(x=>(x.name+' '+x.code).toLowerCase().includes(q)));refreshIcons()}
+function productForm(id){
+  productEditingId=id||null;const p=id?db.items.find(x=>String(x.id)===String(id)):null;
+  el('productFormTitle').textContent=p?'Edit Barang':'Tambah Barang';
+  el('productName').value=p?.name||'';el('productBarcode').value=p?.code||'';
+  el('productPrice').value=p?.price??'';el('productStock').value=p?.stock??'';
+  el('productModal').classList.add('open');refreshIcons();setTimeout(()=>el('productName').focus(),100)
+}
+function closeProductForm(){el('productModal').classList.remove('open');productEditingId=null}
+async function saveProduct(event){
+  event.preventDefault();
+  const name=el('productName').value.trim(),barcode=el('productBarcode').value.trim(),price=Number(el('productPrice').value),stock=Number(el('productStock').value);
+  if(!name||!Number.isFinite(price)||price<0||!Number.isInteger(stock)||stock<0)return alert('Periksa nama, harga, dan stok barang.');
+  const duplicate=barcode&&db.items.find(x=>x.code.toLowerCase()===barcode.toLowerCase()&&String(x.id)!==String(productEditingId));
+  if(duplicate)return alert('Barcode sudah dipakai oleh barang: '+duplicate.name);
+  const payload={name,barcode,price,stock,updated_by:currentUser.id};
+  const query=productEditingId?sb.from('pos_products').update(payload).eq('id',productEditingId):sb.from('pos_products').insert({...payload,created_by:currentUser.id});
+  const {error}=await query;
+  if(error)return alert('Barang gagal disimpan: '+error.message);
+  closeProductForm();await loadData(false);render();alert('Barang berhasil disimpan ke database online.')
+}
+async function deleteItem(id){if(!confirm('Arsipkan barang ini? Barang tidak akan muncul di kasir, riwayat transaksi tetap aman.'))return;const {error}=await sb.from('pos_products').update({is_active:false,updated_by:currentUser.id}).eq('id',id);if(error)return alert('Gagal mengarsipkan: '+error.message);await loadData(false);render()}
+async function importExcel(e){
+  let f=e.target.files[0];if(!f)return;
+  let reader=new FileReader();
+  reader.onload=async ev=>{try{
+    let wb=XLSX.read(ev.target.result,{type:'array'}),rows=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]]),payload=[];
+    rows.forEach(r=>{let name=r.Nama||r.nama||r.Name||r.name;if(!name)return;payload.push({name:String(name).trim(),barcode:String(r.Barcode||r.barcode||r.Kode||'').trim(),price:Number(r.Harga||r.harga||r.Price||0),stock:Number(r.Stok||r.stok||r.Stock||0),created_by:currentUser.id,updated_by:currentUser.id})});
+    if(!payload.length)return alert('Tidak ada baris barang yang valid.');
+    const {error}=await sb.from('pos_products').insert(payload);if(error)throw error;
+    await loadData(false);render();alert('Import berhasil: '+payload.length+' barang disimpan online.')
+  }catch(err){alert('Import gagal: '+err.message)}finally{e.target.value=''}}
+  reader.readAsArrayBuffer(f)
+}
+function stok(){return head('Stok Barang','Pantau persediaan dan lakukan penyesuaian stok.')+'<div class="stats">'+stat('Total jenis barang',db.items.length,'boxes','Produk terdaftar')+stat('Stok menipis',db.items.filter(x=>x.stock<5).length,'alert-triangle','Kurang dari 5')+stat('Total unit',db.items.reduce((a,x)=>a+x.stock,0),'package-check','Seluruh persediaan')+stat('Stok aman',db.items.filter(x=>x.stock>=5).length,'shield-check','5 unit atau lebih')+'</div><div class="panel">'+table(db.items,[['Nama barang',x=>'<b>'+esc(x.name)+'</b>'],['Barcode',x=>esc(x.code||'—')],['Stok saat ini',x=>'<b>'+x.stock+'</b>'],['Status',x=>x.stock<5?'<span class="pill low">Menipis</span>':'<span class="pill">Aman</span>'],['Penyesuaian',x=>'<button class="btn" onclick="adjustStock(\''+x.id+'\')">Ubah stok</button>']])+'</div>'}
+async function adjustStock(id){let p=db.items.find(x=>String(x.id)===String(id));let n=prompt('Masukkan jumlah stok baru untuk '+p.name,p.stock);if(n===null)return;n=Number(n);if(!Number.isInteger(n)||n<0)return alert('Jumlah tidak valid.');const {error}=await sb.from('pos_products').update({stock:n,updated_by:currentUser.id}).eq('id',id);if(error)return alert('Stok gagal diperbarui: '+error.message);await loadData(false);render()}
+function riwayat(){return head('Riwayat Transaksi','Daftar transaksi yang telah tersimpan di database online.')+'<div class="panel"><div class="toolbar"><div class="field search"><input id="historySearch" placeholder="Cari nomor transaksi…" oninput="filterHistory()"></div></div><div id="historyTable">'+historyTable(db.history)+'</div></div>'}
+function historyTable(items){return table(items,[['Nomor',x=>'<b>'+esc(x.no)+'</b>'],['Tanggal',x=>x.date],['Item',x=>x.items.reduce((a,b)=>a+b.qty,0)+' unit'],['Pembayaran',x=>x.method],['Total',x=>'<b>'+rupiah(x.total)+'</b>'],['Aksi',x=>'<button class="iconbtn" onclick="printReceipt(\''+esc(x.no)+'\')">'+icon('printer')+'</button>']])}
+function filterHistory(){let q=el('historySearch').value.toLowerCase();el('historyTable').innerHTML=historyTable(db.history.filter(x=>x.no.toLowerCase().includes(q)));refreshIcons()}
+function printReceipt(no){let x=db.history.find(y=>y.no===no);if(!x)return;let w=window.open('','_blank','width=380,height=650');w.document.write('<html><body style="font:12px monospace;width:280px;margin:20px auto"><center><h2>COPY COMPUTER</h2><p>Jl. Sicengkir No. 3 Troso, Jepara</p><b>NOTA PENJUALAN</b></center><hr>'+esc(x.no)+'<br>'+x.date+'<hr>'+x.items.map(i=>esc(i.name)+'<br>'+i.qty+' x '+rupiah(i.price)+' = '+rupiah(i.qty*i.price)).join('<br>')+'<hr><b>TOTAL: '+rupiah(x.total)+'</b><br>Bayar: '+rupiah(x.cash)+'<br>Kembali: '+rupiah(x.change)+'<center><p>Terima kasih</p></center></body></html>');w.document.close();w.onload=()=>w.print()}
+function laporan(){let total=db.history.reduce((a,x)=>a+x.total,0),units=db.history.reduce((a,x)=>a+x.items.reduce((b,i)=>b+i.qty,0),0);return head('Laporan Penjualan','Ringkasan berdasarkan transaksi yang tersimpan online.')+'<div class="stats">'+stat('Total penjualan',rupiah(total),'wallet','Akumulasi transaksi')+stat('Jumlah transaksi',db.history.length,'receipt','Maks. 300 transaksi terbaru')+stat('Barang terjual',units,'shopping-bag','Total unit terjual')+stat('Rata-rata transaksi',rupiah(db.history.length?total/db.history.length:0),'chart-no-axes-combined','Nilai per transaksi')+'</div><div class="panel"><div class="paneltitle"><h3>Rekap transaksi</h3><button class="btn" onclick="exportReport()">'+icon('download')+' Unduh CSV</button></div>'+historyTable(db.history)+'</div>'}
 function exportReport(){let rows=[['Nomor','Tanggal','Total','Metode'],...db.history.map(x=>[x.no,x.date,x.total,x.method])];let csv=rows.map(r=>r.join(';')).join('\n');let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='laporan-copy-kasir.csv';a.click();URL.revokeObjectURL(a.href)}
-function perangkat(){return head('Perangkat','Pengaturan perangkat kasir dan pencetakan struk.')+'<div class="settingsgrid"><div class="panel"><div class="paneltitle"><h3>'+icon('printer')+' Printer thermal</h3><span class="pill low">Belum terhubung</span></div><p class="muted">Dukungan target: printer thermal 58mm / 80mm, ESC/POS.</p><div class="field"><label>Jenis koneksi</label><select><option>Bluetooth</option><option>USB</option><option>LAN / Wi-Fi</option></select></div><br><button class="btn" onclick="alert(&quot;Koneksi printer belum diaktifkan pada prototype.&quot;)">Cari printer</button><button class="btn" onclick="printDemo()">Cetak tes</button></div><div class="panel"><div class="paneltitle"><h3>'+icon('banknote')+' Laci uang</h3><span class="pill low">Belum terhubung</span></div><p class="muted">Laci uang dapat dibuka melalui port RJ11/RJ12 pada printer yang mendukung perintah ESC/POS.</p><div class="hint">Laci biasanya terbuka otomatis setelah transaksi tunai jika printer dan browser mendukungnya.</div><br><button class="btn" onclick="alert(&quot;Laci uang belum terhubung pada prototype.&quot;)">Tes laci uang</button></div></div><div class="notice">Koneksi Bluetooth/USB dan perintah buka laci belum aktif. Dukungan nyata bergantung pada model printer, perangkat, dan browser.</div>'}
+function perangkat(){return head('Perangkat','Pengaturan perangkat kasir dan pencetakan struk.')+'<div class="settingsgrid"><div class="panel"><div class="paneltitle"><h3>'+icon('printer')+' Printer thermal</h3><span class="pill low">Belum terhubung</span></div><p class="muted">Dukungan target: printer thermal 58mm / 80mm, ESC/POS.</p><div class="field"><label>Jenis koneksi</label><select><option>Bluetooth</option><option>USB</option><option>LAN / Wi-Fi</option></select></div><br><button class="btn" onclick="alert(\'Koneksi printer belum diaktifkan pada prototype.\')">Cari printer</button><button class="btn" onclick="printDemo()">Cetak tes</button></div><div class="panel"><div class="paneltitle"><h3>'+icon('banknote')+' Laci uang</h3><span class="pill low">Belum terhubung</span></div><p class="muted">Laci uang dapat dibuka melalui port RJ11/RJ12 pada printer yang mendukung perintah ESC/POS.</p><div class="hint">Integrasi perangkat keras disiapkan setelah pengujian database dan kasir.</div></div></div>'}
 function printDemo(){let w=window.open('','_blank','width=350,height=500');w.document.write('<center style="font:14px monospace"><h2>COPY COMPUTER</h2><p>TES PRINTER</p><hr>Copy Kasir<br>Printer thermal 58/80mm<hr>Terima kasih</center>');w.document.close();w.onload=()=>w.print()}
-function pengaturan(){return head('Pengaturan','Profil toko dan preferensi aplikasi.')+'<div class="panel"><div class="paneltitle"><h3>Profil toko</h3></div><div class="settingsgrid"><div class="field"><label>Nama toko</label><input value="Copy Computer"></div><div class="field"><label>Nomor telepon</label><input placeholder="Masukkan nomor telepon"></div><div class="field"><label>Alamat</label><input value="Jl. Sicengkir No. 3 Troso, Jepara"></div><div class="field"><label>Mata uang</label><input value="Rupiah (IDR)" disabled></div></div><br><button class="btn primary" onclick="alert(&quot;Pengaturan profil pada prototype belum disimpan ke server.&quot;)">Simpan pengaturan</button></div><div class="panel"><div class="paneltitle"><h3>Data prototype</h3></div><p class="muted">Data saat ini tersimpan secara lokal di browser/perangkat ini.</p><button class="btn danger" onclick="resetDemo()">Reset data demo</button></div><div class="notice">Belum ada login, database cloud, backup online, atau sinkronisasi antarperangkat. Fitur tersebut disiapkan untuk tahap integrasi berikutnya.</div>'}
-function resetDemo(){if(confirm('Hapus data prototype dan kembalikan data contoh?')){localStorage.removeItem('copyKasirDemo');db={items:seed,history:[],cart:[]};render()}}
+function pengaturan(){return head('Pengaturan','Profil toko dan status penyimpanan aplikasi.')+'<div class="panel"><div class="paneltitle"><h3>Profil toko</h3><span class="pill">Aktif</span></div><div class="settingsgrid"><div class="field"><label>Nama toko</label><input value="Copy Computer" disabled></div><div class="field"><label>Alamat</label><input value="Jl. Sicengkir No. 3 Troso, Jepara" disabled></div><div class="field"><label>Mata uang</label><input value="Rupiah (IDR)" disabled></div><div class="field"><label>Akun masuk</label><input value="'+esc(currentUser?.email||'')+'" disabled></div></div></div><div class="panel"><div class="paneltitle"><h3><i data-lucide="cloud"></i> Penyimpanan online</h3><span class="pill">Terhubung</span></div><p class="muted">Data barang, stok, transaksi, dan riwayat tersimpan di Supabase. Data tidak bergantung pada riwayat browser dan dapat diakses dari perangkat lain setelah login.</p><button class="btn" onclick="loadData(true)">'+icon('refresh-cw')+' Sinkronkan sekarang</button></div>'}
 function getScanTrack(){const video=el('scanReader').querySelector('video');return video&&video.srcObject?video.srcObject.getVideoTracks()[0]:null}
 async function applyScanCameraOptions(){const track=getScanTrack();if(!track)return;scannerTrack=track;try{const caps=track.getCapabilities?track.getCapabilities():{};const advanced={};if(caps.focusMode&&caps.focusMode.includes('continuous'))advanced.focusMode='continuous';if(caps.zoom){const target=Math.min(caps.zoom.max,Math.max(caps.zoom.min,1.5));if(target>caps.zoom.min)advanced.zoom=target}if(Object.keys(advanced).length)await track.applyConstraints({advanced:[advanced]})}catch(e){}}
 async function toggleScanTorch(){const track=scannerTrack||getScanTrack();if(!track)return;try{const caps=track.getCapabilities?track.getCapabilities():{};if(!caps.torch){el('scanMessage').textContent='Lampu flash tidak didukung browser/perangkat ini.';return}scanTorchOn=!scanTorchOn;await track.applyConstraints({advanced:[{torch:scanTorchOn}]});el('torchScanBtn').innerHTML=(scanTorchOn?'Matikan':'Nyalakan')+' lampu';}catch(e){el('scanMessage').textContent='Flash tidak dapat diaktifkan di browser ini.'}}
 async function toggleScanZoom(){const track=scannerTrack||getScanTrack();if(!track)return;try{const caps=track.getCapabilities?track.getCapabilities():{};if(!caps.zoom){el('zoomScanBtn').textContent='Zoom tidak tersedia';return}const current=track.getSettings?track.getSettings().zoom||1:1;const next=current<1.8?Math.min(caps.zoom.max,2):Math.max(caps.zoom.min,1);await track.applyConstraints({advanced:[{zoom:next}]});el('zoomScanBtn').textContent=next>1.1?'Zoom normal':'Perbesar barcode'}catch(e){el('scanMessage').textContent='Zoom kamera tidak didukung browser ini.'}}
 function unlockScanAudio(){try{const Ctx=window.AudioContext||window.webkitAudioContext;if(!Ctx)return;if(!scanAudioContext)scanAudioContext=new Ctx();if(scanAudioContext.state==='suspended')scanAudioContext.resume().catch(()=>{});}catch(e){}}
-function startScan(){
- const modal=el('scanModal');
- unlockScanAudio();
- modal.classList.add('open');
- el('unknownProduct').innerHTML='';
- el('manualBarcode').value='';
- el('scanMessage').textContent='Mengaktifkan kamera belakang…';
- if(!window.Html5Qrcode||!window.Html5QrcodeSupportedFormats){
-  el('scanMessage').textContent='Library scanner gagal dimuat. Periksa koneksi internet lalu muat ulang aplikasi.';
-  return;
- }
- if(html5Scanner){el('scanMessage').textContent='Scanner sedang aktif.';return}
- scanLocked=false;lastScanCode='';lastScanSeenAt=0;lastAcceptedAt=0;scanTorchOn=false;scannerTrack=null;
- const F=Html5QrcodeSupportedFormats;
- const formats=[F.EAN_13,F.EAN_8,F.UPC_A,F.UPC_E,F.CODE_128,F.CODE_39,F.ITF,F.CODABAR,F.QR_CODE].filter(x=>x!==undefined);
- try{
-  html5Scanner=new Html5Qrcode('scanReader',{formatsToSupport:formats,verbose:false,experimentalFeatures:{useBarCodeDetectorIfSupported:false}});
- }catch(e){
-  html5Scanner=null;
-  el('scanMessage').textContent='Gagal menyiapkan mesin pembaca: '+(e&&e.message?e.message:String(e));
-  return;
- }
- const config={
-  fps:12,
-  disableFlip:false,
-  aspectRatio:1.7777778,
-  videoConstraints:{facingMode:{ideal:'environment'},width:{ideal:1280},height:{ideal:720},frameRate:{ideal:24,max:30}}
- };
- html5Scanner.start({facingMode:'environment'},config,(decoded)=>{
-  if(scanLocked)return;
-  const code=String(decoded||'').trim();
-  if(!code)return;
-  const now=Date.now();
-  lastScanSeenAt=now;
-  if(code===lastScanCode&&now-lastAcceptedAt<1800)return;
-  if(now-lastAcceptedAt<500)return;
-  lastScanCode=code;lastAcceptedAt=now;
-  beepScan();
-  handleScannedCode(code,true);
- },(decodeError)=>{
-  // Error callback dipanggil berulang saat belum ada barcode valid; jangan dianggap error kamera.
- }).then(async()=>{
-  await applyScanCameraOptions();
-  const video=el('scanReader').querySelector('video');
-  if(video){
-   video.setAttribute('playsinline','true');
-   video.setAttribute('autoplay','true');
-   video.muted=true;
-  }
-  el('scanMessage').textContent='Kamera aktif. Posisikan barcode mendatar, terlihat utuh, dan isi garisnya tajam. Jika belum terbaca, tekan Perbesar barcode atau Lampu.';
-  if(window.lucide)lucide.createIcons();
- }).catch(err=>{
-  html5Scanner=null;
-  const msg=err&&err.message?err.message:String(err);
-  el('scanMessage').textContent='Kamera gagal dimulai: '+msg+'. Pastikan izin kamera aktif dan halaman dibuka melalui HTTPS.';
- });
- if(window.lucide)lucide.createIcons();
+function startScan(purpose='cashier'){
+  scanPurpose=purpose;const modal=el('scanModal');unlockScanAudio();modal.classList.add('open');el('unknownProduct').innerHTML='';el('manualBarcode').value='';el('scanMessage').textContent='Mengaktifkan kamera belakang…';
+  if(!window.Html5Qrcode||!window.Html5QrcodeSupportedFormats){el('scanMessage').textContent='Library scanner gagal dimuat. Periksa koneksi internet lalu muat ulang aplikasi.';return}
+  if(html5Scanner){el('scanMessage').textContent='Scanner sedang aktif.';return}
+  scanLocked=false;lastScanCode='';lastAcceptedAt=0;scanTorchOn=false;scannerTrack=null;
+  const F=Html5QrcodeSupportedFormats,formats=[F.EAN_13,F.EAN_8,F.UPC_A,F.UPC_E,F.CODE_128,F.CODE_39,F.ITF,F.CODABAR,F.QR_CODE].filter(x=>x!==undefined);
+  try{html5Scanner=new Html5Qrcode('scanReader',{formatsToSupport:formats,verbose:false,experimentalFeatures:{useBarCodeDetectorIfSupported:false}})}
+  catch(e){html5Scanner=null;el('scanMessage').textContent='Gagal menyiapkan mesin pembaca: '+(e.message||String(e));return}
+  const config={fps:12,disableFlip:false,aspectRatio:1.7777778,videoConstraints:{facingMode:{ideal:'environment'},width:{ideal:1280},height:{ideal:720},frameRate:{ideal:24,max:30}}};
+  html5Scanner.start({facingMode:'environment'},config,(decoded)=>{
+    if(scanLocked)return;const code=String(decoded||'').trim();if(!code)return;const now=Date.now();if(code===lastScanCode&&now-lastAcceptedAt<1800)return;if(now-lastAcceptedAt<500)return;lastScanCode=code;lastAcceptedAt=now;beepScan();handleScannedCode(code,true)
+  },()=>{}).then(async()=>{await applyScanCameraOptions();const video=el('scanReader').querySelector('video');if(video){video.setAttribute('playsinline','true');video.setAttribute('autoplay','true');video.muted=true}el('scanMessage').textContent='Kamera aktif. Posisikan barcode mendatar, terlihat utuh, dan isi garisnya tajam. Jika belum terbaca, tekan Perbesar barcode atau Lampu.';refreshIcons()})
+  .catch(err=>{html5Scanner=null;el('scanMessage').textContent='Kamera gagal dimulai: '+(err.message||String(err))+'. Pastikan izin kamera aktif dan halaman dibuka melalui HTTPS.'});
+  refreshIcons()
 }
 function processManualCode(){let code=el('manualBarcode').value.trim();if(!code)return alert('Masukkan kode barcode terlebih dahulu.');scanLocked=false;handleScannedCode(code,false)}
-function handleScannedCode(code,fromCamera=false){el('scanMessage').textContent='Kode terbaca: '+code;let p=db.items.find(x=>String(x.code).trim()===String(code).trim());if(p){if(page!=='kasir')go('kasir');let search=el('productSearch');if(search){search.value='';filterProducts()}addCart(p.id);el('scanMessage').textContent='✓ '+p.name+' masuk keranjang · siap scan barang berikutnya.';return}else{scanLocked=true;stopScan();el('scanMessage').textContent='Barcode belum terdaftar. Lengkapi nama dan harga barang untuk mendaftarkannya.';el('unknownProduct').innerHTML='<form class="scanform" onsubmit="saveScannedProduct(event)"><h4>Daftarkan barang baru</h4><div class="field"><label>Barcode</label><input id="newBarcode" value="'+esc(code)+'" readonly></div><div class="field"><label>Nama barang</label><input id="newName" placeholder="Contoh: Mouse Wireless" required></div><div class="field"><label>Harga jual (Rp)</label><input id="newPrice" type="number" min="1" step="1" placeholder="Masukkan harga" required></div><div class="field"><label>Stok awal</label><input id="newStock" type="number" min="1" step="1" value="1" required></div><button class="btn primary" type="submit">'+icon('plus-circle')+' Simpan & masukkan ke keranjang</button></form>';if(window.lucide)lucide.createIcons()}}
-function saveScannedProduct(event){event.preventDefault();let code=el('newBarcode').value,name=el('newName').value.trim(),price=Number(el('newPrice').value),stock=Number(el('newStock').value);if(!name||price<=0||stock<1)return alert('Lengkapi nama, harga, dan stok dengan benar.');let p=db.items.find(x=>String(x.code)===code);if(!p){p={id:Date.now(),code,name,price,stock};db.items.push(p)}else Object.assign(p,{name,price,stock});save();stopScan();if(page!=='kasir')go('kasir');if(el('productSearch')){el('productSearch').value=code;filterProducts()}addCart(p.id);el('scanMessage').textContent='Barang berhasil didaftarkan dan masuk ke keranjang.';el('unknownProduct').innerHTML='';setTimeout(closeScanner,700)}
+function handleScannedCode(code,fromCamera=false){
+  el('scanMessage').textContent='Kode terbaca: '+code;
+  if(scanPurpose==='product'){
+    el('productBarcode').value=code;closeScanner();return;
+  }
+  let p=db.items.find(x=>String(x.code).trim()===String(code).trim());
+  if(p){if(page!=='kasir')go('kasir');let search=el('productSearch');if(search){search.value='';filterProducts()}addCart(p.id);el('scanMessage').textContent='✓ '+p.name+' masuk keranjang · siap scan barang berikutnya.';return}
+  scanLocked=true;stopScan();el('scanMessage').textContent='Barcode belum terdaftar. Lengkapi nama dan harga barang untuk mendaftarkannya.';
+  el('unknownProduct').innerHTML='<form class="scanform" onsubmit="saveScannedProduct(event)"><h4>Daftarkan barang baru</h4><div class="field"><label>Barcode</label><input id="newBarcode" value="'+esc(code)+'" readonly></div><div class="field"><label>Nama barang</label><input id="newName" placeholder="Contoh: Mouse Wireless" required></div><div class="field"><label>Harga jual (Rp)</label><input id="newPrice" type="number" min="0" step="1" placeholder="Masukkan harga" required></div><div class="field"><label>Stok awal</label><input id="newStock" type="number" min="0" step="1" value="1" required></div><button class="btn primary" type="submit">'+icon('plus-circle')+' Simpan & masukkan ke keranjang</button></form>';refreshIcons()
+}
+async function saveScannedProduct(event){
+  event.preventDefault();const code=el('newBarcode').value,name=el('newName').value.trim(),price=Number(el('newPrice').value),stock=Number(el('newStock').value);
+  if(!name||!Number.isFinite(price)||price<0||!Number.isInteger(stock)||stock<0)return alert('Lengkapi nama, harga, dan stok dengan benar.');
+  const {data,error}=await sb.from('pos_products').insert({barcode:code,name,price,stock,created_by:currentUser.id,updated_by:currentUser.id}).select().single();
+  if(error)return alert('Barang gagal didaftarkan: '+error.message);
+  const p={id:data.id,code:data.barcode,name:data.name,price:Number(data.price),stock:Number(data.stock)};db.items.push(p);addCart(p.id);el('scanMessage').textContent='Barang berhasil didaftarkan ke database dan masuk keranjang.';el('unknownProduct').innerHTML='';setTimeout(closeScanner,900)
+}
 function stopScan(){if(html5Scanner){const active=html5Scanner;html5Scanner=null;active.stop().then(()=>{try{active.clear()}catch(e){}}).catch(()=>{try{active.clear()}catch(e){}})}}
 function beepScan(){try{unlockScanAudio();if(!scanAudioContext||scanAudioContext.state!=='running')return;const osc=scanAudioContext.createOscillator(),gain=scanAudioContext.createGain(),now=scanAudioContext.currentTime;osc.type='sine';osc.frequency.setValueAtTime(1900,now);gain.gain.setValueAtTime(.0001,now);gain.gain.exponentialRampToValueAtTime(.16,now+.008);gain.gain.exponentialRampToValueAtTime(.0001,now+.13);osc.connect(gain);gain.connect(scanAudioContext.destination);osc.start(now);osc.stop(now+.14)}catch(e){}}
-function closeScanner(){stopScan();el('scanModal').classList.remove('open');el('unknownProduct').innerHTML='';el('scanMessage').textContent='Arahkan kamera ke barcode produk.'}
-drawNav();render();
+function closeScanner(){stopScan();el('scanModal').classList.remove('open');el('unknownProduct').innerHTML='';el('scanMessage').textContent='Arahkan kamera ke barcode produk.';scanPurpose='cashier'}
+drawNav();render();bootAuth();
+
 </script>
 </body></html>
