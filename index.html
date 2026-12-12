@@ -16,7 +16,7 @@
 .login-screen{min-height:100vh;display:grid;place-items:center;padding:22px;background:radial-gradient(circle at top right,#e0faf5,transparent 42%),var(--bg)}
 .login-card{width:min(100%,390px);background:#fff;border:1px solid var(--line);border-radius:18px;padding:30px;box-shadow:0 18px 55px #17343d12;display:grid;gap:15px}
 .login-mark{width:54px;height:54px;border-radius:15px;background:var(--teal);color:#fff;display:grid;place-items:center}.login-mark svg{width:27px;height:27px}
-.login-card h1{font-size:24px;margin:0}.login-card p{color:var(--muted);margin:-10px 0 6px}.login-card small{color:var(--muted);text-align:center}.login-message{font-size:12px;color:var(--red);min-height:16px}
+.login-card h1{font-size:24px;margin:0}.login-card p{color:var(--muted);margin:-10px 0 6px}.login-card small{color:var(--muted);text-align:center}.auth-link{justify-self:end;border:0;background:transparent;color:#078f82;font-size:12px;font-weight:700;padding:0}.auth-switch{text-align:center;font-size:12px;color:var(--muted)}.auth-switch button{border:0;background:transparent;color:#078f82;font-weight:800;padding:0 3px}.login-card .auth-link:focus-visible,.auth-switch button:focus-visible{outline:2px solid var(--teal);outline-offset:3px}.login-message{font-size:12px;color:var(--red);min-height:16px}
 .app{display:none}body.authed .app{display:block}body.authed #loginScreen{display:none}
 .product-modal{position:fixed;inset:0;background:#101d22a8;z-index:25;display:none;align-items:center;justify-content:center;padding:16px}.product-modal.open{display:flex}
 .product-dialog{width:min(100%,480px);background:#fff;border-radius:16px;padding:20px;max-height:92vh;overflow:auto;box-shadow:0 20px 60px #0003}
@@ -29,15 +29,47 @@
 <body>
 
 <div id="loginScreen" class="login-screen">
-  <form class="login-card" onsubmit="loginKasir(event)">
+  <form id="loginForm" class="login-card" onsubmit="loginKasir(event)">
     <div class="login-mark"><i data-lucide="store"></i></div>
     <h1>Copy Kasir</h1>
     <p>Masuk untuk mengelola penjualan Copy Computer</p>
     <div class="field"><label>Email akun</label><input id="loginEmail" type="email" autocomplete="username" placeholder="nama@email.com" required></div>
     <div class="field"><label>Password</label><input id="loginPassword" type="password" autocomplete="current-password" placeholder="Masukkan password" required></div>
     <button id="loginButton" class="btn primary" type="submit" style="width:100%;min-height:46px">Masuk <i data-lucide="arrow-right"></i></button>
+    <button class="auth-link" type="button" onclick="showAuthMode('forgot')">Lupa password?</button>
     <div id="loginMessage" class="login-message" role="alert"></div>
-    <small>Akun dikelola oleh administrator Copy Computer.</small>
+    <div class="auth-switch">Belum punya akun? <button type="button" onclick="showAuthMode('signup')">Daftar akun</button></div>
+    <small>Pendaftaran pertama menjadi Admin. Akun berikutnya otomatis menjadi Kasir.</small>
+  </form>
+  <form id="signupForm" class="login-card hidden" onsubmit="signupKasir(event)">
+    <div class="login-mark"><i data-lucide="user-plus"></i></div>
+    <h1>Daftar Akun</h1>
+    <p>Buat akun Copy Kasir dengan email aktif</p>
+    <div class="field"><label>Nama lengkap</label><input id="signupName" maxlength="80" autocomplete="name" placeholder="Nama pengguna" required></div>
+    <div class="field"><label>Email</label><input id="signupEmail" type="email" autocomplete="email" placeholder="nama@email.com" required></div>
+    <div class="field"><label>Password</label><input id="signupPassword" type="password" minlength="8" autocomplete="new-password" placeholder="Minimal 8 karakter" required></div>
+    <div class="field"><label>Ulangi password</label><input id="signupPasswordConfirm" type="password" minlength="8" autocomplete="new-password" placeholder="Ulangi password" required></div>
+    <button id="signupButton" class="btn primary" type="submit" style="width:100%;min-height:46px">Buat Akun <i data-lucide="user-check"></i></button>
+    <div id="signupMessage" class="login-message" role="alert"></div>
+    <div class="auth-switch">Sudah punya akun? <button type="button" onclick="showAuthMode('login')">Kembali masuk</button></div>
+  </form>
+  <form id="forgotForm" class="login-card hidden" onsubmit="forgotPasswordKasir(event)">
+    <div class="login-mark"><i data-lucide="mail"></i></div>
+    <h1>Reset Password</h1>
+    <p>Masukkan email untuk menerima tautan pengaturan ulang password</p>
+    <div class="field"><label>Email akun</label><input id="forgotEmail" type="email" autocomplete="email" placeholder="nama@email.com" required></div>
+    <button id="forgotButton" class="btn primary" type="submit" style="width:100%;min-height:46px">Kirim Tautan</button>
+    <div id="forgotMessage" class="login-message" role="alert"></div>
+    <div class="auth-switch"><button type="button" onclick="showAuthMode('login')">Kembali ke login</button></div>
+  </form>
+  <form id="updatePasswordForm" class="login-card hidden" onsubmit="updatePasswordKasir(event)">
+    <div class="login-mark"><i data-lucide="key-round"></i></div>
+    <h1>Password Baru</h1>
+    <p>Buat password baru untuk akun Copy Kasir</p>
+    <div class="field"><label>Password baru</label><input id="newPassword" type="password" minlength="8" autocomplete="new-password" required></div>
+    <div class="field"><label>Ulangi password baru</label><input id="newPasswordConfirm" type="password" minlength="8" autocomplete="new-password" required></div>
+    <button id="updatePasswordButton" class="btn primary" type="submit" style="width:100%;min-height:46px">Simpan Password</button>
+    <div id="updatePasswordMessage" class="login-message" role="alert"></div>
   </form>
 </div>
 
@@ -70,7 +102,14 @@ const el=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function icon(name){return '<i data-lucide="'+name+'"></i>'}
 function refreshIcons(){if(window.lucide)lucide.createIcons()}
-function showLogin(message=''){document.body.classList.remove('authed');if(el('loginMessage'))el('loginMessage').textContent=message;refreshIcons()}
+function showAuthMode(mode='login',message=''){
+  ['loginForm','signupForm','forgotForm','updatePasswordForm'].forEach(id=>el(id)?.classList.toggle('hidden',id!==({login:'loginForm',signup:'signupForm',forgot:'forgotForm',updatePassword:'updatePasswordForm'}[mode])));
+  ['loginMessage','signupMessage','forgotMessage','updatePasswordMessage'].forEach(id=>{if(el(id))el(id).textContent=''});
+  const target={login:'loginMessage',signup:'signupMessage',forgot:'forgotMessage',updatePassword:'updatePasswordMessage'}[mode];
+  if(target&&message&&el(target))el(target).textContent=message;
+  refreshIcons();
+}
+function showLogin(message=''){document.body.classList.remove('authed');showAuthMode('login',message)}
 function showApp(){document.body.classList.add('authed');refreshIcons()}
 async function bootAuth(){
   if(!window.supabase||!window.supabase.createClient){showLogin('Koneksi library login gagal dimuat. Periksa internet lalu muat ulang.');return}
@@ -78,6 +117,7 @@ async function bootAuth(){
   if(error){showLogin('Tidak dapat memeriksa sesi: '+error.message);return}
   if(data.session)await enterApp(data.session.user);else showLogin();
   sb.auth.onAuthStateChange((event,session)=>{
+    if(event==='PASSWORD_RECOVERY'){currentUser=null;document.body.classList.remove('authed');showAuthMode('updatePassword');return}
     if(session){if(!currentUser||currentUser.id!==session.user.id)enterApp(session.user)}
     else if(event==='SIGNED_OUT'){currentUser=null;profileName='';if(dataChannel){sb.removeChannel(dataChannel);dataChannel=null}db={items:[],history:[],cart:[]};showLogin()}
   });
@@ -93,6 +133,40 @@ async function loginKasir(event){
   }catch(e){showLogin(e.message||'Login gagal. Periksa email dan password.')}
   finally{button.disabled=false;button.innerHTML='Masuk '+icon('arrow-right');refreshIcons()}
 }
+async function signupKasir(event){
+  event.preventDefault();
+  const name=el('signupName').value.trim(),email=el('signupEmail').value.trim(),password=el('signupPassword').value,confirmPassword=el('signupPasswordConfirm').value,button=el('signupButton');
+  if(password.length<8)return showAuthMode('signup','Password minimal 8 karakter.');
+  if(password!==confirmPassword)return showAuthMode('signup','Konfirmasi password tidak sama.');
+  button.disabled=true;button.textContent='Membuat akun…';
+  try{
+    const {data,error}=await sb.auth.signUp({email,password,options:{data:{display_name:name},emailRedirectTo:window.location.origin+window.location.pathname}});
+    if(error)throw error;
+    if(data.session&&data.user){await enterApp(data.user);showAuthMode('login','');}
+    else{showAuthMode('login','Pendaftaran berhasil. Periksa email untuk verifikasi sebelum login.');el('loginEmail').value=email;}
+  }catch(e){showAuthMode('signup',e.message||'Pendaftaran gagal. Coba lagi.')}
+  finally{button.disabled=false;button.innerHTML='Buat Akun '+icon('user-check');refreshIcons()}
+}
+async function forgotPasswordKasir(event){
+  event.preventDefault();const email=el('forgotEmail').value.trim(),button=el('forgotButton');button.disabled=true;button.textContent='Mengirim…';
+  try{
+    const {error}=await sb.auth.resetPasswordForEmail(email,{redirectTo:window.location.origin+window.location.pathname});
+    if(error)throw error;
+    el('forgotMessage').textContent='Jika email terdaftar, tautan reset password akan dikirim. Periksa kotak masuk atau spam.';
+  }catch(e){el('forgotMessage').textContent=e.message||'Tautan reset gagal dikirim.'}
+  finally{button.disabled=false;button.textContent='Kirim Tautan'}
+}
+async function updatePasswordKasir(event){
+  event.preventDefault();const password=el('newPassword').value,confirmPassword=el('newPasswordConfirm').value,button=el('updatePasswordButton');
+  if(password.length<8)return el('updatePasswordMessage').textContent='Password minimal 8 karakter.';
+  if(password!==confirmPassword)return el('updatePasswordMessage').textContent='Konfirmasi password tidak sama.';
+  button.disabled=true;button.textContent='Menyimpan…';
+  try{
+    const {error}=await sb.auth.updateUser({password});if(error)throw error;
+    await sb.auth.signOut();showLogin('Password berhasil diperbarui. Silakan masuk dengan password baru.');
+  }catch(e){el('updatePasswordMessage').textContent=e.message||'Password gagal diperbarui.'}
+  finally{button.disabled=false;button.textContent='Simpan Password'}
+}
 async function logoutKasir(){
   if(!confirm('Keluar dari Copy Kasir?'))return;
   const {error}=await sb.auth.signOut();
@@ -100,14 +174,14 @@ async function logoutKasir(){
 }
 async function enterApp(user){
   if(currentUser&&currentUser.id===user.id&&document.body.classList.contains('authed'))return;
-  currentUser=user;showApp();
   try{
     const {data:profile,error:profileError}=await sb.from('profiles').select('display_name,role').eq('id',user.id).maybeSingle();
-    if(profileError||!profile||profile.role!=='admin'){
-      currentUser=null;await sb.auth.signOut();showLogin('Akun ini belum memiliki akses Copy Kasir. Gunakan akun administrator Copy Computer.');return;
+    if(profileError)throw profileError;
+    if(!profile||!['admin','cashier'].includes(profile.role)){
+      currentUser=null;await sb.auth.signOut();showLogin('Akun belum memiliki profil akses Copy Kasir. Hubungi administrator.');return;
     }
-    profileName=profile.display_name||user.email||'Kasir';
-  }catch(e){profileName=user.email||'Kasir'}
+    currentUser=user;profileName=profile.display_name||user.email||'Kasir';showApp();
+  }catch(e){currentUser=null;await sb.auth.signOut();showLogin('Gagal memeriksa hak akses akun: '+(e.message||'Coba lagi.'));return}
   if(el('topTitle')){const avatar=document.querySelector('.topright .muted');if(avatar)avatar.textContent=profileName}
   drawNav();await migrateLegacyLocalData();await loadData(false);render();subscribeRealtime();
 }
