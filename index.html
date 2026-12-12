@@ -59,8 +59,8 @@
 </div>
 <script>
 
-const SUPABASE_URL='https://ogolkyowgvypstjmxxde.supabase.co';
-const SUPABASE_PUBLISHABLE_KEY='sb_publishable_8NQAMLU4WhrHfn5nwf4gjQ_rr9egknn';
+const SUPABASE_URL='https://tiwkbsurbgunrucmwnue.supabase.co';
+const SUPABASE_PUBLISHABLE_KEY='sb_publishable_gkksmDI-MnzNCNwgFMqJFg_EtY3etjT';
 const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
 const menu=[['dashboard','layout-dashboard','Dashboard'],['kasir','shopping-cart','Kasir'],['barang','package','Data Barang'],['stok','boxes','Stok Barang'],['riwayat','receipt-text','Riwayat'],['laporan','chart-no-axes-combined','Laporan'],['perangkat','printer','Perangkat'],['pengaturan','settings','Pengaturan']];
 let db={items:[],history:[],cart:[]},page='dashboard',currentUser=null,profileName='',productEditingId=null,dataChannel=null,loadingData=false,scanPurpose='cashier';
