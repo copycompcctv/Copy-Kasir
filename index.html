@@ -2,8 +2,11 @@
 <html lang="id">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#08bca9"><meta name="description" content="Copy Kasir — aplikasi kasir modern untuk Copy Computer">
-<title>Copy Kasir — Copy Computer</title>
+<meta name="theme-color" content="#08bca9">
+<link rel="icon" type="image/svg+xml" href="./icon-kasir.svg">
+<link rel="apple-touch-icon" href="./icon-kasir.svg">
+<link rel="manifest" href="./manifest.webmanifest"><meta name="description" content="Coco Kasir — aplikasi kasir modern untuk Copy Computer">
+<title>Coco Kasir</title>
 <script src="https://unpkg.com/lucide@latest"></script>
 <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"></script>
@@ -32,7 +35,7 @@
 <div id="loginScreen" class="login-screen">
   <form id="loginForm" class="login-card" onsubmit="loginKasir(event)">
     <div class="login-mark"><i data-lucide="store"></i></div>
-    <h1>Copy Kasir</h1>
+    <h1>Coco Kasir</h1>
     <p>Masuk untuk mengelola penjualan Copy Computer</p>
     <div class="field"><label>Email akun</label><input id="loginEmail" type="email" autocomplete="username" placeholder="nama@email.com" required></div>
     <div class="field"><label>Password</label><input id="loginPassword" type="password" autocomplete="current-password" placeholder="Masukkan password" required></div>
@@ -45,7 +48,7 @@
   <form id="signupForm" class="login-card hidden" onsubmit="signupKasir(event)">
     <div class="login-mark"><i data-lucide="user-plus"></i></div>
     <h1>Daftar Akun</h1>
-    <p>Buat akun Copy Kasir dengan email aktif</p>
+    <p>Buat akun Coco Kasir dengan email aktif</p>
     <div class="field"><label>Nama lengkap</label><input id="signupName" maxlength="80" autocomplete="name" placeholder="Nama pengguna" required></div>
     <div class="field"><label>Email</label><input id="signupEmail" type="email" autocomplete="email" placeholder="nama@email.com" required></div>
     <div class="field"><label>Password</label><input id="signupPassword" type="password" minlength="8" autocomplete="new-password" placeholder="Minimal 8 karakter" required></div>
@@ -66,7 +69,7 @@
   <form id="updatePasswordForm" class="login-card hidden" onsubmit="updatePasswordKasir(event)">
     <div class="login-mark"><i data-lucide="key-round"></i></div>
     <h1>Password Baru</h1>
-    <p>Buat password baru untuk akun Copy Kasir</p>
+    <p>Buat password baru untuk akun Coco Kasir</p>
     <div class="field"><label>Password baru</label><input id="newPassword" type="password" minlength="8" autocomplete="new-password" required></div>
     <div class="field"><label>Ulangi password baru</label><input id="newPasswordConfirm" type="password" minlength="8" autocomplete="new-password" required></div>
     <button id="updatePasswordButton" class="btn primary" type="submit" style="width:100%;min-height:46px">Simpan Password</button>
@@ -75,7 +78,7 @@
 </div>
 
 <div class="app">
-<aside class="sidebar"><div class="brand"><div class="brandmark"><i data-lucide="store"></i></div><div><strong>Copy Kasir</strong><small>Copy Computer</small></div></div>
+<aside class="sidebar"><div class="brand"><div class="brandmark"><i data-lucide="store"></i></div><div><strong>Coco Kasir</strong><small>Copy Computer</small></div></div>
 <div class="navlabel">MENU UTAMA</div><nav class="nav" id="sidenav"></nav><div class="sidefoot">Copy Computer · Prototype<br>Versi 1.0</div></aside>
 <main class="main"><header class="topbar"><h2 id="topTitle">Dashboard</h2><div class="topright"><button class="scanquick" aria-label="Scan QR atau barcode" title="Scan QR / Barcode" onclick="quickScan()"><i data-lucide="scan-qr-code"></i></button><span class="muted">Copy Computer</span><button class="iconbtn signout-btn" onclick="logoutKasir()" title="Keluar" aria-label="Keluar"><i data-lucide="log-out"></i></button></div></header><div class="content" id="view"></div></main>
 <nav class="mobilemenu" id="mobilenav"></nav>
@@ -171,7 +174,7 @@ async function updatePasswordKasir(event){
   finally{button.disabled=false;button.textContent='Simpan Password'}
 }
 async function logoutKasir(){
-  if(!confirm(activeShift?'Shift '+activeShift.cashier_name+' masih aktif. Logout hanya mengeluarkan akun toko dan tidak menutup shift. Lanjutkan?':'Keluar dari Copy Kasir?'))return;
+  if(!confirm(activeShift?'Shift '+activeShift.cashier_name+' masih aktif. Logout hanya mengeluarkan akun toko dan tidak menutup shift. Lanjutkan?':'Keluar dari Coco Kasir?'))return;
   const {error}=await sb.auth.signOut();
   if(error)alert('Gagal keluar: '+error.message);
 }
@@ -181,7 +184,7 @@ async function enterApp(user){
     const {data:profile,error:profileError}=await sb.from('profiles').select('display_name,role').eq('id',user.id).maybeSingle();
     if(profileError)throw profileError;
     if(!profile||!['admin','cashier'].includes(profile.role)){
-      currentUser=null;await sb.auth.signOut();showLogin('Akun belum memiliki profil akses Copy Kasir. Hubungi administrator.');return;
+      currentUser=null;await sb.auth.signOut();showLogin('Akun belum memiliki profil akses Coco Kasir. Hubungi administrator.');return;
     }
     currentUser=user;profileName=profile.display_name||user.email||'Kasir';showApp();
   }catch(e){currentUser=null;await sb.auth.signOut();showLogin('Gagal memeriksa hak akses akun: '+(e.message||'Coba lagi.'));return}
@@ -268,7 +271,7 @@ async function migrateLegacyLocalData(){
     if(error)throw error;
     localStorage.setItem(marker,data?.imported?'completed':'skipped');
     if(data?.imported&&(data.products||data.transactions))alert('Data lokal berhasil dipindahkan ke cloud: '+data.products+' barang dan '+data.transactions+' transaksi.');
-  }catch(e){console.error('Migrasi data lokal Copy Kasir gagal',e);alert('Data lama belum berhasil dipindahkan: '+e.message+'. Data lama tidak dihapus dari perangkat.')}
+  }catch(e){console.error('Migrasi data lokal Coco Kasir gagal',e);alert('Data lama belum berhasil dipindahkan: '+e.message+'. Data lama tidak dihapus dari perangkat.')}
 }
 
 function drawNav(){
@@ -375,7 +378,7 @@ function printReceipt(no){let x=db.history.find(y=>y.no===no);if(!x)return;let w
 function laporan(){let total=db.history.reduce((a,x)=>a+x.total,0),units=db.history.reduce((a,x)=>a+x.items.reduce((b,i)=>b+i.qty,0),0);return head('Laporan Penjualan','Ringkasan berdasarkan transaksi yang tersimpan online.')+'<div class="stats">'+stat('Total penjualan',rupiah(total),'wallet','Akumulasi transaksi')+stat('Jumlah transaksi',db.history.length,'receipt','Seluruh transaksi tersimpan')+stat('Barang terjual',units,'shopping-bag','Total unit terjual')+stat('Rata-rata transaksi',rupiah(db.history.length?total/db.history.length:0),'chart-no-axes-combined','Nilai per transaksi')+'</div><div class="panel"><div class="paneltitle"><h3>Rekap transaksi</h3><button class="btn" onclick="exportReport()">'+icon('download')+' Unduh CSV</button></div>'+historyTable(db.history)+'</div>'}
 function exportReport(){let rows=[['Nomor','Tanggal','Total','Metode'],...db.history.map(x=>[x.no,x.date,x.total,x.method])];let csv=rows.map(r=>r.join(';')).join('\n');let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='laporan-copy-kasir.csv';a.click();URL.revokeObjectURL(a.href)}
 function perangkat(){return head('Perangkat','Pengaturan perangkat kasir dan pencetakan struk.')+'<div class="settingsgrid"><div class="panel"><div class="paneltitle"><h3>'+icon('printer')+' Printer thermal</h3><span class="pill low">Belum terhubung</span></div><p class="muted">Dukungan target: printer thermal 58mm / 80mm, ESC/POS.</p><div class="field"><label>Jenis koneksi</label><select><option>Bluetooth</option><option>USB</option><option>LAN / Wi-Fi</option></select></div><br><button class="btn" onclick="alert(\'Koneksi printer belum diaktifkan pada prototype.\')">Cari printer</button><button class="btn" onclick="printDemo()">Cetak tes</button></div><div class="panel"><div class="paneltitle"><h3>'+icon('banknote')+' Laci uang</h3><span class="pill low">Belum terhubung</span></div><p class="muted">Laci uang dapat dibuka melalui port RJ11/RJ12 pada printer yang mendukung perintah ESC/POS.</p><div class="hint">Integrasi perangkat keras disiapkan setelah pengujian database dan kasir.</div></div></div>'}
-function printDemo(){let w=window.open('','_blank','width=350,height=500');w.document.write('<center style="font:14px monospace"><h2>COPY COMPUTER</h2><p>TES PRINTER</p><hr>Copy Kasir<br>Printer thermal 58/80mm<hr>Terima kasih</center>');w.document.close();w.onload=()=>w.print()}
+function printDemo(){let w=window.open('','_blank','width=350,height=500');w.document.write('<center style="font:14px monospace"><h2>COPY COMPUTER</h2><p>TES PRINTER</p><hr>Coco Kasir<br>Printer thermal 58/80mm<hr>Terima kasih</center>');w.document.close();w.onload=()=>w.print()}
 
 async function loadCashierState(rerender=false){
  try{
